@@ -1,0 +1,260 @@
+<app-header [syncMode]="syncMode()" [showSyncBadge]="true" />
+
+<main class="pwa-container sw-workspace">
+  @if (loading() && !group()) {
+    <section class="pwa-card sw-state-card">
+      <p class="sw-state-title">Loading group workspace...</p>
+    </section>
+  } @else if (!group()) {
+    <section class="pwa-card sw-state-card">
+      <h1 class="sw-state-title">Group not found</h1>
+      <p class="sw-state-subtitle">
+        {{ loadError() ?? 'This group link does not exist on the server or on this device yet.' }}
+      </p>
+      <a routerLink="/" class="pwa-btn pwa-btn--primary">Back to SplitWhy Home</a>
+    </section>
+  } @else {
+    @let current = group()!;
+    @let settlement = current.settlement;
+
+    <header class="sw-group-banner pwa-card">
+      <div class="sw-banner-main">
+        <div class="sw-banner-badges">
+          <a routerLink="/" class="pwa-btn pwa-btn--ghost pwa-btn--sm">← Home</a>
+          <pwa-badge variant="info" [label]="current.currency" />
+          <pwa-badge
+            variant="neutral"
+            [label]="current.participants.length + ' members'"
+          />
+        </div>
+        <h1 class="sw-group-title">{{ current.name }}</h1>
+        <p class="sw-group-slug">Private group link · /g/{{ current.publicSlug }}</p>
+      </div>
+
+      <div class="sw-banner-actions">
+        <button
+          type="button"
+          class="pwa-btn pwa-btn--secondary pwa-btn--sm"
+          (click)="copyGroupLink()"
+        >
+          Share Link
+        </button>
+        <button
+          type="button"
+          class="pwa-btn pwa-btn--secondary pwa-btn--sm"
+          (click)="copyWhatsAppSummary()"
+        >
+          Copy WhatsApp Summary
+        </button>
+        <button type="button" class="pwa-btn pwa-btn--primary" (click)="openAddExpense()">
+          + Add Expense
+        </button>
+      </div>
+    </header>
+
+    <section class="pwa-grid-kpis" aria-label="Group settlement metrics">
+      <pwa-kpi-card
+        label="Total Spent"
+        [value]="settlement.totalExpensesInCents | centsCurrency : current.currency"
+        [description]="settlement.expenseCount + ' recorded expenses'"
+      />
+      <pwa-kpi-card
+        label="Direct IOUs"
+        [value]="settlement.initialDirectDebts.length"
+        unit="edges"
+        description="Raw debts before simplification"
+      />
+      <pwa-kpi-card
+        label="Final Transfers"
+        [value]="settlement.finalTransfers.length"
+        unit="payments"
+        description="Minimum payments needed"
+      />
+      <pwa-kpi-card
+        label="Transfers Saved"
+        [value]="settlement.transfersSavedCount"
+        unit="eliminated"
+        description="Cancelled by Explainable Engine"
+      />
+    </section>
+
+    <div class="sw-tabs-shell">
+      <div class="sw-tablist" role="tablist" aria-label="Group workspace sections">
+        <button
+          type="button"
+          id="tab-settle"
+          role="tab"
+          class="sw-tab-btn"
+          [attr.aria-selected]="activeTab() === 'settle'"
+          (click)="selectTab('settle')"
+        >
+          Settle &amp; Why ({{ settlement.steps.length }})
+        </button>
+        <button
+          type="button"
+          id="tab-expenses"
+          role="tab"
+          class="sw-tab-btn"
+          [attr.aria-selected]="activeTab() === 'expenses'"
+          (click)="selectTab('expenses')"
+        >
+          Expenses ({{ current.expenses.length }})
+        </button>
+        <button
+          type="button"
+          id="tab-participants"
+          role="tab"
+          class="sw-tab-btn"
+          [attr.aria-selected]="activeTab() === 'participants'"
+          (click)="selectTab('participants')"
+        >
+          Participants ({{ current.participants.length }})
+        </button>
+      </div>
+
+      @if (activeTab() === 'settle') {
+        <div role="tabpanel" aria-labelledby="tab-settle" tabindex="0" class="sw-tabpanel">
+          <section class="pwa-card sw-final-card">
+            <div class="sw-section-head">
+              <div>
+                <h2 class="sw-section-title">Final Settlement Transfers</h2>
+                <p class="sw-section-subtitle">
+                  Exact transfers required to bring everyone in {{ current.name }} to zero.
+                </p>
+              </div>
+              @if (settlement.transfersSavedCount > 0) {
+                <pwa-badge
+                  variant="success"
+                  [label]="settlement.transfersSavedCount + ' transfers eliminated'"
+                />
+              }
+            </div>
+
+            @if (settlement.finalTransfers.length === 0) {
+              <div class="sw-settled-empty">
+                {{
+                  current.expenses.length === 0
+                    ? 'No expenses yet — add your first expense to calculate transfers.'
+                    : 'All settled up! Every participant net balance is zero.'
+                }}
+              </div>
+            } @else {
+              <div class="sw-transfers-grid">
+                @for (edge of settlement.finalTransfers; track $index) {
+                  <app-debt-flow-row
+                    [edge]="edge"
+                    [currency]="current.currency"
+                    variant="result"
+                  />
+                }
+              </div>
+            }
+          </section>
+
+          <section class="sw-subsection">
+            <div class="sw-section-head">
+              <div>
+                <h2 class="sw-section-title">Why these transfers? (Step-by-step trace)</h2>
+                <p class="sw-section-subtitle">
+                  Every mutual offset and intermediary elimination performed by the engine.
+                </p>
+              </div>
+            </div>
+
+            <app-explanation-timeline
+              [settlement]="settlement"
+              [currency]="current.currency"
+            />
+          </section>
+
+          <section class="sw-subsection">
+            <app-participant-balances
+              [balances]="settlement.balances"
+              [currency]="current.currency"
+            />
+          </section>
+        </div>
+      }
+
+      @if (activeTab() === 'expenses') {
+        <div role="tabpanel" aria-labelledby="tab-expenses" tabindex="0" class="sw-tabpanel">
+          <app-expense-list
+            [expenses]="current.expenses"
+            [currency]="current.currency"
+            (deleteExpense)="onDeleteExpense($event)"
+          />
+        </div>
+      }
+
+      @if (activeTab() === 'participants') {
+        <div role="tabpanel" aria-labelledby="tab-participants" tabindex="0" class="sw-tabpanel">
+          <section class="pwa-card sw-participants-card">
+            <h2 class="sw-section-title">Group Members</h2>
+            <p class="sw-section-subtitle">
+              Add new people anytime. Members with existing expenses cannot be deleted until their
+              expenses are removed.
+            </p>
+
+            <form class="sw-add-member-form" (submit)="onAddParticipant($event)">
+              <input
+                type="text"
+                class="pwa-input"
+                placeholder="New participant name"
+                maxlength="60"
+                required
+                [value]="newParticipantName()"
+                (input)="onNewParticipantInput($event)"
+              />
+              <button
+                type="submit"
+                class="pwa-btn pwa-btn--primary"
+                [disabled]="savingParticipant() || !newParticipantName().trim()"
+              >
+                {{ savingParticipant() ? 'Adding...' : 'Add Member' }}
+              </button>
+            </form>
+
+            <div class="sw-members-list">
+              @for (participant of current.participants; track participant.id) {
+                @let isUsed = referencedParticipantIds().has(participant.id);
+                <div class="sw-member-row">
+                  <div class="sw-member-info">
+                    <span class="sw-member-avatar" aria-hidden="true">
+                      {{ participant.name.charAt(0).toUpperCase() }}
+                    </span>
+                    <span class="sw-member-name">{{ participant.name }}</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="pwa-btn pwa-btn--ghost pwa-btn--sm"
+                    [disabled]="isUsed || current.participants.length <= 2"
+                    [title]="
+                      isUsed
+                        ? 'Referenced in expenses'
+                        : current.participants.length <= 2
+                          ? 'At least 2 participants required'
+                          : 'Remove participant'
+                    "
+                    (click)="onRemoveParticipant(participant.id, participant.name)"
+                  >
+                    {{ isUsed ? 'In expenses' : 'Remove' }}
+                  </button>
+                </div>
+              }
+            </div>
+          </section>
+        </div>
+      }
+    </div>
+
+    <app-add-expense-modal
+      [isOpen]="isAddExpenseOpen()"
+      [participants]="current.participants"
+      [currency]="current.currency"
+      [submitting]="savingExpense()"
+      (closeModal)="closeAddExpense()"
+      (submitExpense)="onCreateExpense($event)"
+    />
+  }
+</main>

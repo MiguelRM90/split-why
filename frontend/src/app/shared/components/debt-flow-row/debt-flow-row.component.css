@@ -1,0 +1,73 @@
+.sw-flow-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--pwa-radius-md);
+  border: 1px solid var(--pwa-border);
+  background-color: var(--pwa-bg-surface);
+}
+
+.sw-flow-row--removed {
+  background-color: var(--pwa-danger-soft);
+  border-color: rgba(244, 63, 94, 0.28);
+  opacity: 0.86;
+}
+
+.sw-flow-row--removed .sw-flow-amount {
+  text-decoration: line-through;
+  color: var(--pwa-danger-text);
+}
+
+.sw-flow-row--result {
+  background-color: var(--pwa-brand-soft);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.sw-flow-row--result .sw-flow-amount {
+  color: var(--pwa-brand-text);
+  font-weight: 800;
+}
+
+.sw-person-pill {
+  font-size: var(--pwa-text-xs);
+  font-weight: 700;
+  color: var(--pwa-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sw-person-pill--creditor {
+  text-align: right;
+}
+
+.sw-flow-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--pwa-text-secondary);
+}
+
+.sw-flow-line {
+  width: 16px;
+  height: 2px;
+  background-color: currentColor;
+  opacity: 0.45;
+  border-radius: 1px;
+}
+
+.sw-flow-amount {
+  font-size: var(--pwa-text-xs);
+  font-weight: 700;
+  color: var(--pwa-text-primary);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--pwa-radius-full);
+  background-color: var(--pwa-bg-card);
+  border: 1px solid var(--pwa-border);
+}
+
+.sw-flow-head {
+  font-weight: 700;
+}

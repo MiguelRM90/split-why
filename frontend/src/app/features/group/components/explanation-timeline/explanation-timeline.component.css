@@ -1,0 +1,128 @@
+.sw-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sw-stage-header,
+.sw-step-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.sw-stage-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sw-step-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--pwa-radius-full);
+  background-color: var(--pwa-brand-500);
+  color: var(--pwa-brand-contrast);
+  font-size: var(--pwa-text-xs);
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.sw-step-pill--muted {
+  background-color: var(--pwa-bg-subtle);
+  color: var(--pwa-text-secondary);
+  border: 1px solid var(--pwa-border);
+}
+
+.sw-stage-title {
+  margin: 0;
+  font-size: var(--pwa-text-sm);
+  font-weight: 700;
+  color: var(--pwa-text-primary);
+}
+
+.sw-stage-subtitle,
+.sw-step-amount {
+  margin: 0.15rem 0 0;
+  font-size: var(--pwa-text-xs);
+  color: var(--pwa-text-secondary);
+}
+
+.sw-edge-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 640px) {
+  .sw-edge-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sw-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.sw-step-explanation {
+  margin: 0.875rem 0;
+  font-size: var(--pwa-text-sm);
+  line-height: 1.55;
+  color: var(--pwa-text-primary);
+}
+
+.sw-diff-columns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .sw-diff-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sw-diff-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.sw-diff-label {
+  font-size: var(--pwa-text-2xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pwa-text-secondary);
+}
+
+.sw-edge-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.sw-zero-result {
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--pwa-radius-md);
+  background-color: var(--pwa-success-soft);
+  color: var(--pwa-success-text);
+  font-size: var(--pwa-text-xs);
+  font-weight: 700;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.sw-empty-hint {
+  margin: 0.875rem 0 0;
+  font-size: var(--pwa-text-xs);
+  color: var(--pwa-text-secondary);
+}

@@ -1,0 +1,176 @@
+<pwa-modal
+  [isOpen]="isOpen()"
+  title="Add Group Expense"
+  subtitle="All amounts are stored in exact integer cents."
+  maxWidth="540px"
+  (close)="closeModal.emit()"
+>
+  <form id="add-expense-form" class="sw-expense-form" (submit)="onSubmit($event)" novalidate>
+    <div class="pwa-input-group">
+      <label class="pwa-label" for="expense-description">Description</label>
+      <span id="expense-desc-hint" class="pwa-hint">e.g., Airbnb, Dinner, Train tickets</span>
+      <input
+        id="expense-description"
+        type="text"
+        class="pwa-input"
+        required
+        maxlength="140"
+        placeholder="Dinner at Time Out Market"
+        aria-describedby="expense-desc-hint"
+        [value]="description()"
+        (input)="onDescriptionInput($event)"
+      />
+    </div>
+
+    <div class="pwa-grid-2">
+      <div class="pwa-input-group">
+        <label class="pwa-label" for="expense-amount">Amount ({{ currency() }})</label>
+        <span id="expense-amount-hint" class="pwa-hint">Up to 2 decimals (e.g. 10.50)</span>
+        <input
+          id="expense-amount"
+          type="text"
+          inputmode="decimal"
+          class="pwa-input sw-tabular-nums"
+          required
+          pattern="^\d+([.,]\d{1,2})?$"
+          placeholder="0.00"
+          aria-describedby="expense-amount-hint"
+          [value]="amountText()"
+          (input)="onAmountInput($event)"
+        />
+      </div>
+
+      <div class="pwa-input-group">
+        <label class="pwa-label" for="expense-payer">Paid by</label>
+        <span class="pwa-hint">Who paid at checkout</span>
+        <select
+          id="expense-payer"
+          class="pwa-select"
+          [value]="paidByParticipantId()"
+          (change)="onPayerChange($event)"
+        >
+          @for (participant of participants(); track participant.id) {
+            <option [value]="participant.id">{{ participant.name }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="sw-mode-switch" role="group" aria-label="Split mode">
+      <button
+        type="button"
+        class="pwa-btn pwa-btn--sm"
+        [class.pwa-btn--primary]="splitMode() === 'Equal'"
+        [class.pwa-btn--secondary]="splitMode() !== 'Equal'"
+        (click)="setSplitMode('Equal')"
+      >
+        Equal Split
+      </button>
+      <button
+        type="button"
+        class="pwa-btn pwa-btn--sm"
+        [class.pwa-btn--primary]="splitMode() === 'Exact'"
+        [class.pwa-btn--secondary]="splitMode() !== 'Exact'"
+        (click)="setSplitMode('Exact')"
+      >
+        Exact Amounts
+      </button>
+    </div>
+
+    @if (splitMode() === 'Equal') {
+      <div class="sw-split-section">
+        <span class="pwa-label">Split between</span>
+        <div class="sw-chips-grid">
+          @for (participant of participants(); track participant.id) {
+            <button
+              type="button"
+              class="pwa-btn pwa-btn--chip"
+              [class.pwa-btn--primary]="selectedParticipantIds().has(participant.id)"
+              [class.pwa-btn--secondary]="!selectedParticipantIds().has(participant.id)"
+              [attr.aria-pressed]="selectedParticipantIds().has(participant.id)"
+              (click)="toggleParticipant(participant.id)"
+            >
+              {{ participant.name }}
+            </button>
+          }
+        </div>
+
+        @if (equalSplitPreview().length > 0) {
+          <div class="sw-preview-box">
+            <span class="sw-preview-title">Live deterministic breakdown</span>
+            @for (split of equalSplitPreview(); track split.participantId) {
+              <div class="sw-preview-row">
+                <span class="sw-preview-name">
+                  {{ split.participantName }}
+                  @if (split.hasRemainderCent) {
+                    <pwa-badge variant="neutral" label="+1¢ remainder" />
+                  }
+                </span>
+                <span class="sw-tabular-nums sw-preview-amount">
+                  {{ split.owedAmountInCents | centsCurrency : currency() }}
+                </span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="sw-split-section">
+        <div class="sw-exact-header">
+          <span class="pwa-label">Exact owed per participant</span>
+          @if (exactDifferenceCents() !== null) {
+            <pwa-badge
+              [variant]="exactDifferenceCents() === 0 ? 'success' : 'warning'"
+              [label]="
+                exactDifferenceCents() === 0
+                  ? 'Balanced'
+                  : 'Remaining: ' + (exactDifferenceCents() | centsCurrency : currency())
+              "
+            />
+          }
+        </div>
+
+        <div class="sw-exact-list">
+          @for (participant of participants(); track participant.id) {
+            <label class="sw-exact-row">
+              <span class="sw-exact-name">{{ participant.name }}</span>
+              <input
+                type="text"
+                inputmode="decimal"
+                class="pwa-input sw-exact-input sw-tabular-nums"
+                placeholder="0.00"
+                [value]="exactInputs().get(participant.id) ?? ''"
+                (input)="onExactInput(participant.id, $event)"
+              />
+            </label>
+          }
+        </div>
+      </div>
+    }
+
+    @if (validationError(); as err) {
+      <div class="pwa-banner pwa-banner--warning" role="alert">
+        {{ err }}
+      </div>
+    }
+  </form>
+
+  <div modal-footer class="sw-modal-footer">
+    <button
+      type="button"
+      class="pwa-btn pwa-btn--secondary"
+      (click)="closeModal.emit()"
+      [disabled]="submitting()"
+    >
+      Cancel
+    </button>
+    <button
+      type="submit"
+      form="add-expense-form"
+      class="pwa-btn pwa-btn--primary"
+      [disabled]="submitting()"
+    >
+      {{ submitting() ? 'Saving...' : 'Save Expense' }}
+    </button>
+  </div>
+</pwa-modal>

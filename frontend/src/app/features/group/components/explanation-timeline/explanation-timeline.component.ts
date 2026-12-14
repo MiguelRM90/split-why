@@ -1,0 +1,44 @@
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import { PwaBadgeComponent, PwaBadgeVariant } from 'pwa-ui-core/components';
+import { SettlementPlan, SimplificationStepKind } from '../../../../core';
+import { CentsCurrencyPipe, DebtFlowRowComponent } from '../../../../shared';
+
+@Component({
+  selector: 'app-explanation-timeline',
+  standalone: true,
+  imports: [PwaBadgeComponent, DebtFlowRowComponent, CentsCurrencyPipe],
+  templateUrl: './explanation-timeline.component.html',
+  styleUrl: './explanation-timeline.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ExplanationTimelineComponent {
+  readonly settlement = input.required<SettlementPlan>();
+  readonly currency = input<string>('EUR');
+  readonly showInitialDebts = signal(true);
+
+  toggleInitialDebts(): void {
+    this.showInitialDebts.update((open) => !open);
+  }
+
+  getStepBadgeVariant(kind: SimplificationStepKind): PwaBadgeVariant {
+    switch (kind) {
+      case 'MutualOffset':
+        return 'info';
+      case 'TransitiveElimination':
+        return 'success';
+      case 'GreedyConsolidation':
+        return 'warning';
+    }
+  }
+
+  getStepKindLabel(kind: SimplificationStepKind): string {
+    switch (kind) {
+      case 'MutualOffset':
+        return 'Mutual Offset';
+      case 'TransitiveElimination':
+        return 'Intermediary Removed';
+      case 'GreedyConsolidation':
+        return 'Net Consolidation';
+    }
+  }
+}

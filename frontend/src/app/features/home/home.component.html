@@ -1,0 +1,231 @@
+<app-header />
+
+<main class="pwa-container sw-home">
+  <section class="sw-hero pwa-card">
+    <div class="sw-hero-copy">
+      <pwa-badge variant="success" label="Open Source · Zero Sign-Up · Cent Precision" [showDot]="true" />
+      <h1 class="sw-hero-title">
+        Split group expenses without a black box.
+        <span class="sw-hero-accent">See exactly why you pay whom.</span>
+      </h1>
+      <p class="sw-hero-subtitle">
+        Other apps jump straight to final transfers and leave your group guessing. SplitWhy
+        traces every mutual offset and intermediary removal step so nobody argues over the math.
+      </p>
+
+      <div class="sw-hero-actions">
+        <button type="button" class="pwa-btn pwa-btn--primary pwa-btn--lg" (click)="openCreateModal()">
+          Create Free Group
+        </button>
+        <button
+          type="button"
+          class="pwa-btn pwa-btn--secondary pwa-btn--lg"
+          [disabled]="creatingSample()"
+          (click)="launchSampleTrip()"
+        >
+          {{ creatingSample() ? 'Opening Sample...' : 'Open Editable Sample Trip' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="sw-hero-pillars">
+      <div class="pwa-card pwa-card--subtle sw-pillar">
+        <h2 class="sw-pillar-title">Traceable Debt Graph</h2>
+        <p class="sw-pillar-text">
+          Visualizes mutual cancellations and transitive intermediary eliminations step by step.
+        </p>
+      </div>
+      <div class="pwa-card pwa-card--subtle sw-pillar">
+        <h2 class="sw-pillar-title">Exact Integer Cents</h2>
+        <p class="sw-pillar-text">
+          Zero floating-point drift. Remainder cents are assigned deterministically and flagged.
+        </p>
+      </div>
+      <div class="pwa-card pwa-card--subtle sw-pillar">
+        <h2 class="sw-pillar-title">Offline-Ready PWA</h2>
+        <p class="sw-pillar-text">
+          Works on planes, ferries, and remote cabins with instant local sync and WhatsApp export.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  @if (recentGroups().length > 0) {
+    <section class="sw-recent-section" aria-label="Recent groups">
+      <div class="sw-section-heading">
+        <h2 class="sw-section-title">Your Recent Groups</h2>
+        <span class="sw-section-hint">Saved on this device for quick access</span>
+      </div>
+
+      <div class="pwa-grid-2">
+        @for (item of recentGroups(); track item.publicSlug) {
+          <a [routerLink]="['/g', item.publicSlug]" class="pwa-card pwa-card--interactive sw-recent-card">
+            <div class="sw-recent-top">
+              <h3 class="sw-recent-name">{{ item.name }}</h3>
+              <pwa-badge variant="info" [label]="item.currency" />
+            </div>
+            <div class="sw-recent-meta">
+              <span>{{ item.participantCount }} members</span>
+              <span class="sw-tabular-nums sw-recent-total">
+                {{ item.totalExpensesInCents | centsCurrency : item.currency }}
+              </span>
+            </div>
+          </a>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="sw-playground" aria-label="Interactive explainable settlement demo">
+    <div class="sw-playground-header">
+      <div>
+        <h2 class="sw-section-title">Live "Why?" Simplification Playground</h2>
+        <p class="sw-section-hint">
+          Pick a scenario below to inspect how the engine reduces raw debts into minimum transfers.
+        </p>
+      </div>
+
+      <div class="sw-preset-pills" role="group" aria-label="Demo scenarios">
+        @for (scenario of scenarios; track scenario.id) {
+          <button
+            type="button"
+            class="pwa-btn pwa-btn--chip"
+            [class.pwa-btn--primary]="selectedScenarioId() === scenario.id"
+            [class.pwa-btn--secondary]="selectedScenarioId() !== scenario.id"
+            [attr.aria-pressed]="selectedScenarioId() === scenario.id"
+            (click)="selectScenario(scenario.id)"
+          >
+            {{ scenario.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @let demo = activeScenario();
+    <div class="pwa-card sw-demo-summary">
+      <div class="sw-demo-summary-top">
+        <p class="sw-demo-desc">{{ demo.summary }}</p>
+        <pwa-badge
+          variant="success"
+          [label]="
+            demo.settlement.initialDirectDebts.length +
+            ' IOUs → ' +
+            demo.settlement.finalTransfers.length +
+            ' transfers'
+          "
+        />
+      </div>
+
+      <div class="sw-demo-finals">
+        @for (edge of demo.settlement.finalTransfers; track $index) {
+          <app-debt-flow-row [edge]="edge" [currency]="demo.currency" variant="result" />
+        }
+      </div>
+    </div>
+
+    <app-explanation-timeline [settlement]="demo.settlement" [currency]="demo.currency" />
+  </section>
+</main>
+
+<pwa-modal
+  [isOpen]="isCreateModalOpen()"
+  title="Create a SplitWhy Group"
+  subtitle="No account needed. You'll get a private shareable link."
+  maxWidth="480px"
+  (close)="closeCreateModal()"
+>
+  <form id="create-group-form" class="sw-create-form" (submit)="onCreateGroupSubmit($event)" novalidate>
+    <div class="pwa-grid-2">
+      <div class="pwa-input-group">
+        <label class="pwa-label" for="group-name-input">Group Name</label>
+        <input
+          id="group-name-input"
+          type="text"
+          class="pwa-input"
+          required
+          maxlength="100"
+          placeholder="Alps Ski Weekend"
+          [value]="groupName()"
+          (input)="onGroupNameInput($event)"
+        />
+      </div>
+
+      <div class="pwa-input-group">
+        <label class="pwa-label" for="group-currency-select">Currency</label>
+        <select
+          id="group-currency-select"
+          class="pwa-select"
+          [value]="currency()"
+          (change)="onCurrencyChange($event)"
+        >
+          <option value="EUR">EUR (€)</option>
+          <option value="USD">USD ($)</option>
+          <option value="GBP">GBP (£)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="pwa-input-group">
+      <label class="pwa-label" for="participant-draft-input">
+        Participants ({{ participantNames().length }})
+      </label>
+      <span class="pwa-hint">Type a name and press Enter or click Add</span>
+      <div class="sw-chip-input-row">
+        <input
+          id="participant-draft-input"
+          type="text"
+          class="pwa-input"
+          maxlength="60"
+          placeholder="Add person (e.g. Carlos)"
+          [value]="participantDraft()"
+          (input)="onParticipantDraftInput($event)"
+          (keydown)="onDraftKeydown($event)"
+        />
+        <button type="button" class="pwa-btn pwa-btn--secondary" (click)="addParticipantChip()">
+          Add
+        </button>
+      </div>
+    </div>
+
+    <div class="sw-chips-wrap">
+      @for (name of participantNames(); track name) {
+        <span class="sw-member-chip">
+          <span>{{ name }}</span>
+          <button
+            type="button"
+            class="sw-chip-remove"
+            [attr.aria-label]="'Remove ' + name"
+            (click)="removeParticipantChip(name)"
+          >
+            ×
+          </button>
+        </span>
+      }
+    </div>
+
+    @if (formError(); as err) {
+      <div class="pwa-banner pwa-banner--warning" role="alert">
+        {{ err }}
+      </div>
+    }
+  </form>
+
+  <div modal-footer class="sw-modal-footer">
+    <button
+      type="button"
+      class="pwa-btn pwa-btn--secondary"
+      (click)="closeCreateModal()"
+      [disabled]="creatingGroup()"
+    >
+      Cancel
+    </button>
+    <button
+      type="submit"
+      form="create-group-form"
+      class="pwa-btn pwa-btn--primary"
+      [disabled]="creatingGroup()"
+    >
+      {{ creatingGroup() ? 'Creating...' : 'Create Group' }}
+    </button>
+  </div>
+</pwa-modal>

@@ -1,0 +1,58 @@
+@import "pwa-ui-core/styles";
+
+:root {
+  /* SplitWhy Emerald transparency brand palette */
+  --pwa-brand-500: #10b981;
+  --pwa-brand-600: #059669;
+  --pwa-brand-soft: light-dark(rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.22));
+  --pwa-brand-text: light-dark(#047857, #34d399);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: var(--pwa-font-sans);
+  background-color: var(--pwa-bg-canvas);
+  color: var(--pwa-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Numeric tabular alignment for currency figures */
+.sw-tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: var(--pwa-font-features);
+}
+
+/* Accessible screen-reader live region / hidden utility */
+.sw-visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Modern post-interaction form validation (:user-invalid / :user-valid) */
+.pwa-input:user-invalid,
+.pwa-select:user-invalid,
+.pwa-textarea:user-invalid {
+  border-color: var(--pwa-danger);
+  background-color: var(--pwa-danger-soft);
+}
+
+.pwa-input:user-valid {
+  border-color: var(--pwa-success);
+}

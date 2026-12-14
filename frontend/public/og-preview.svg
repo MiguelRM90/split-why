@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="64" y="64" width="1072" height="502" rx="28" fill="#0f172a" fill-opacity="0.72" stroke="#10b981" stroke-opacity="0.45" stroke-width="2"/>
+  <rect x="108" y="118" width="160" height="36" rx="18" fill="#10b981" fill-opacity="0.18"/>
+  <text x="188" y="142" text-anchor="middle" fill="#34d399" font-family="system-ui, sans-serif" font-size="16" font-weight="700">OPEN SOURCE · 0 BLACK BOX</text>
+  <text x="108" y="232" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="68" font-weight="800">SplitWhy</text>
+  <text x="108" y="294" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="28" font-weight="500">Split group expenses and</text>
+  <text x="108" y="334" fill="#34d399" font-family="system-ui, sans-serif" font-size="28" font-weight="700">see every debt cancellation step.</text>
+  <rect x="650" y="128" width="430" height="374" rx="22" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <text x="684" y="176" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="15" font-weight="700">EXPLAINABLE SETTLEMENT</text>
+  <rect x="684" y="202" width="362" height="64" rx="14" fill="#0f172a"/>
+  <text x="708" y="241" fill="#f1f5f9" font-family="system-ui, sans-serif" font-size="20" font-weight="600">Ana ↔ Luis: €15.00 mutual offset</text>
+  <rect x="684" y="284" width="362" height="64" rx="14" fill="#065f46"/>
+  <text x="708" y="323" fill="#ecfdf5" font-family="system-ui, sans-serif" font-size="20" font-weight="600">Luis removed as intermediary</text>
+  <rect x="684" y="366" width="362" height="96" rx="16" fill="#10b981"/>
+  <text x="708" y="405" fill="#022c22" font-family="system-ui, sans-serif" font-size="15" font-weight="700">FINAL TRANSFER</text>
+  <text x="708" y="439" fill="#ffffff" font-family="system-ui, sans-serif" font-size="26" font-weight="800">Ana → Marta · €10.00</text>
+</svg>

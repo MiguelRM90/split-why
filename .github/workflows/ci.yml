@@ -1,0 +1,61 @@
+name: SplitWhy CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Build & Test (.NET 10)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore backend dependencies
+        run: dotnet restore backend/SplitWhy.sln
+
+      - name: Build backend
+        run: dotnet build backend/SplitWhy.sln --no-restore -c Release
+
+      - name: Run xUnit tests
+        run: dotnet test backend/SplitWhy.sln --no-build -c Release --verbosity normal
+
+  frontend:
+    name: Build & Test (Angular 22)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install frontend dependencies
+        if: hashFiles('pwa-ui-core/package.json') != ''
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Angular PWA
+        if: hashFiles('pwa-ui-core/package.json') != ''
+        working-directory: frontend
+        run: pnpm run build
+
+      - name: Run Angular unit tests
+        if: hashFiles('pwa-ui-core/package.json') != ''
+        working-directory: frontend
+        run: pnpm test --watch=false

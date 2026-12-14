@@ -1,0 +1,42 @@
+<div
+  class="pwa-table-container sw-balances-wrapper"
+  tabindex="0"
+  role="region"
+  aria-labelledby="balances-table-caption"
+>
+  <table class="pwa-table sw-balances-table">
+    <caption id="balances-table-caption" class="sw-table-caption">
+      Participant net balances
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Participant</th>
+        <th scope="col" class="sw-num-col">Paid</th>
+        <th scope="col" class="sw-num-col">Fair Share</th>
+        <th scope="col" class="sw-num-col">Net Balance</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of balances(); track row.participantId) {
+        <tr>
+          <th scope="row" class="sw-row-header">{{ row.participantName }}</th>
+          <td class="sw-num-col sw-tabular-nums">
+            {{ row.totalPaidInCents | centsCurrency : currency() }}
+          </td>
+          <td class="sw-num-col sw-tabular-nums">
+            {{ row.totalOwedInCents | centsCurrency : currency() }}
+          </td>
+          <td
+            class="sw-num-col sw-tabular-nums sw-net-cell"
+            [class.sw-net-positive]="row.netBalanceInCents > 0"
+            [class.sw-net-negative]="row.netBalanceInCents < 0"
+          >
+            {{ row.netBalanceInCents > 0 ? '+' : '' }}{{
+              row.netBalanceInCents | centsCurrency : currency()
+            }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

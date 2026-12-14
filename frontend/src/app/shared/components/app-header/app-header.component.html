@@ -1,0 +1,41 @@
+<pwa-header
+  title="SplitWhy"
+  subtitle="Explainable group expenses"
+  badgeText="0 Black Box"
+  [showNetworkStatus]="true"
+  [showInstallButton]="true"
+  [showUpdateBanner]="true"
+>
+  <a header-logo routerLink="/" class="sw-logo-mark" aria-label="SplitWhy home">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="sw-logo-svg">
+      <circle cx="6.5" cy="7.5" r="2.75" fill="currentColor" />
+      <circle cx="17.5" cy="7.5" r="2.75" fill="currentColor" />
+      <circle cx="12" cy="17" r="3" fill="currentColor" />
+      <path
+        d="M9 7.5H15M7.8 9.9L10.7 14.5M16.2 9.9L13.3 14.5"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+    </svg>
+  </a>
+
+  <div header-actions class="sw-header-actions">
+    @if (showSyncBadge()) {
+      <pwa-badge
+        [variant]="syncMode() === 'api' ? 'success' : 'info'"
+        [label]="syncMode() === 'api' ? 'Synced' : 'Local PWA'"
+        [showDot]="true"
+      />
+    }
+
+    <button
+      type="button"
+      class="pwa-btn pwa-btn--secondary pwa-btn--sm"
+      (click)="onToggleTheme()"
+      [attr.aria-label]="themeService.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
+    >
+      {{ themeService.isDark() ? 'Light' : 'Dark' }}
+    </button>
+  </div>
+</pwa-header>

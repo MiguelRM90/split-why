@@ -1,0 +1,26 @@
+# .NET / C#
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+TestResults/
+appsettings.Local.json
+appsettings.*.Local.json
+
+# Node / Angular / pnpm
+node_modules/
+dist/
+.angular/
+.pnpm-store/
+coverage/
+tmp/
+
+# Environment & OS
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log

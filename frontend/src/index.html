@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SplitWhy — Split group expenses without a black box</title>
+    <base href="/" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta
+      name="description"
+      content="Free, open-source group expense splitter that shows step-by-step why every intermediate debt cancels out."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#059669" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="SplitWhy" />
+
+    <!-- Open Graph / LinkedIn / WhatsApp -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="SplitWhy — Split group expenses and understand why" />
+    <meta
+      property="og:description"
+      content="No sign-up, 100% free, zero black box: see every mutual offset and intermediary removal step behind your group settlement."
+    />
+    <meta property="og:image" content="/og-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SplitWhy — Split group expenses and understand why" />
+    <meta
+      name="twitter:description"
+      content="See every intermediate debt cancellation step behind your group's minimum transfers."
+    />
+    <meta name="twitter:image" content="/og-preview.png" />
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      (function () {
+        const theme = localStorage.getItem('pwa_ui_theme');
+        if (
+          theme === 'dark' ||
+          ((!theme || theme === 'system') &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches)
+        ) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+    <noscript>Please enable JavaScript to continue using SplitWhy.</noscript>
+  </body>
+</html>

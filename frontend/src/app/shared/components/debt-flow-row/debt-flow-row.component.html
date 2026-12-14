@@ -1,0 +1,17 @@
+<div
+  class="sw-flow-row"
+  [class.sw-flow-row--removed]="variant() === 'removed'"
+  [class.sw-flow-row--result]="variant() === 'result'"
+>
+  <span class="sw-person-pill">{{ edge().fromParticipantName }}</span>
+
+  <div class="sw-flow-arrow" aria-hidden="true">
+    <span class="sw-flow-line"></span>
+    <span class="sw-flow-amount sw-tabular-nums">
+      {{ edge().amountInCents | centsCurrency : currency() }}
+    </span>
+    <span class="sw-flow-head">→</span>
+  </div>
+
+  <span class="sw-person-pill sw-person-pill--creditor">{{ edge().toParticipantName }}</span>
+</div>

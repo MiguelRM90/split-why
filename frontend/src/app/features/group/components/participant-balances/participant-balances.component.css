@@ -1,0 +1,98 @@
+.sw-balances-wrapper {
+  container-type: inline-size;
+}
+
+.sw-table-caption {
+  padding: 0.875rem 1rem 0.5rem;
+  text-align: left;
+  font-size: var(--pwa-text-sm);
+  font-weight: 700;
+  color: var(--pwa-text-primary);
+}
+
+.sw-balances-table {
+  --label-paid: "Paid";
+  --label-share: "Fair Share";
+  --label-net: "Net Balance";
+}
+
+.sw-row-header {
+  font-weight: 700;
+  color: var(--pwa-text-primary);
+  background: transparent !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  font-size: var(--pwa-text-xs) !important;
+}
+
+.sw-num-col {
+  text-align: right;
+}
+
+.sw-net-cell {
+  font-weight: 800;
+}
+
+.sw-net-positive {
+  color: var(--pwa-success-text) !important;
+}
+
+.sw-net-negative {
+  color: var(--pwa-danger-text) !important;
+}
+
+@container (width < 480px) {
+  .sw-balances-table thead {
+    display: none;
+  }
+
+  .sw-balances-table,
+  .sw-balances-table tbody,
+  .sw-balances-table tr,
+  .sw-balances-table th,
+  .sw-balances-table td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .sw-balances-table tr {
+    border-bottom: 1px solid var(--pwa-border);
+    padding: 0.625rem 0.875rem;
+  }
+
+  .sw-balances-table tr:last-child {
+    border-bottom: none;
+  }
+
+  .sw-balances-table th,
+  .sw-balances-table td {
+    border-bottom: none;
+    padding: 0.25rem 0;
+  }
+
+  .sw-num-col {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    text-align: right;
+  }
+
+  .sw-balances-table td:nth-child(2)::before {
+    content: var(--label-paid);
+    color: var(--pwa-text-secondary);
+    font-weight: 600;
+  }
+
+  .sw-balances-table td:nth-child(3)::before {
+    content: var(--label-share);
+    color: var(--pwa-text-secondary);
+    font-weight: 600;
+  }
+
+  .sw-balances-table td:nth-child(4)::before {
+    content: var(--label-net);
+    color: var(--pwa-text-secondary);
+    font-weight: 600;
+  }
+}
