@@ -70,6 +70,9 @@
   display: flex;
   flex-direction: column;
   gap: 0.875rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .sw-step-explanation {
@@ -118,7 +121,7 @@
   color: var(--pwa-success-text);
   font-size: var(--pwa-text-xs);
   font-weight: 700;
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  border: 1px solid color-mix(in srgb, var(--pwa-success) 30%, transparent);
 }
 
 .sw-empty-hint {

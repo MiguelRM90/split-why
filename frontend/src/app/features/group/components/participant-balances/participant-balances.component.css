@@ -16,13 +16,13 @@
   --label-net: "Net Balance";
 }
 
-.sw-row-header {
+.pwa-table.sw-balances-table tbody th.sw-row-header {
   font-weight: 700;
   color: var(--pwa-text-primary);
-  background: transparent !important;
-  text-transform: none !important;
-  letter-spacing: normal !important;
-  font-size: var(--pwa-text-xs) !important;
+  background: transparent;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: var(--pwa-text-xs);
 }
 
 .sw-num-col {
@@ -33,12 +33,12 @@
   font-weight: 800;
 }
 
-.sw-net-positive {
-  color: var(--pwa-success-text) !important;
+.pwa-table.sw-balances-table td.sw-net-positive {
+  color: var(--pwa-success-text);
 }
 
-.sw-net-negative {
-  color: var(--pwa-danger-text) !important;
+.pwa-table.sw-balances-table td.sw-net-negative {
+  color: var(--pwa-danger-text);
 }
 
 @container (width < 480px) {
@@ -71,8 +71,8 @@
     padding: 0.25rem 0;
   }
 
-  .sw-num-col {
-    display: flex !important;
+  .pwa-table.sw-balances-table td.sw-num-col {
+    display: flex;
     justify-content: space-between;
     align-items: center;
     text-align: right;

@@ -13,7 +13,9 @@
       content="Free, open-source group expense splitter that shows step-by-step why every intermediate debt cancels out."
     />
     <meta name="robots" content="index, follow" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#059669" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="SplitWhy" />
@@ -40,17 +42,35 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <script>
       (function () {
-        const theme = localStorage.getItem('pwa_ui_theme');
-        if (
-          theme === 'dark' ||
-          ((!theme || theme === 'system') &&
-            window.matchMedia('(prefers-color-scheme: dark)').matches)
-        ) {
-          document.documentElement.classList.add('dark');
-          document.documentElement.setAttribute('data-theme', 'dark');
+        var theme = null;
+        try {
+          theme = localStorage.getItem('pwa_ui_theme');
+        } catch (e) {
+          theme = null;
+        }
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) {
+          meta.setAttribute(
+            'content',
+            theme === 'light' || theme === 'dark' ? theme : 'light dark'
+          );
+        }
+        var root = document.documentElement;
+        var prefersDark =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var shouldBeDark =
+          theme === 'dark' || ((!theme || theme === 'system') && prefersDark);
+        if (shouldBeDark) {
+          root.classList.add('dark');
+          root.classList.remove('light');
+          root.setAttribute('data-theme', 'dark');
+          root.style.colorScheme = 'dark';
         } else {
-          document.documentElement.classList.remove('dark');
-          document.documentElement.setAttribute('data-theme', 'light');
+          root.classList.remove('dark');
+          root.classList.add('light');
+          root.setAttribute('data-theme', 'light');
+          root.style.colorScheme = 'light';
         }
       })();
     </script>

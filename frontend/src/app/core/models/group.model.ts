@@ -1,6 +1,14 @@
+import type { SettlementPlan } from './settlement.model';
+
 export type ExpenseSplitMode = 'Equal' | 'Exact';
 
 export type SupportedCurrency = 'EUR' | 'USD' | 'GBP';
+
+export const SUPPORTED_CURRENCIES: readonly SupportedCurrency[] = ['EUR', 'USD', 'GBP'];
+
+export function isSupportedCurrency(value: string): value is SupportedCurrency {
+  return SUPPORTED_CURRENCIES.some((currency) => currency === value);
+}
 
 export interface Participant {
   readonly id: string;
@@ -33,7 +41,7 @@ export interface GroupDetail {
   readonly createdAt: string;
   readonly participants: readonly Participant[];
   readonly expenses: readonly Expense[];
-  readonly settlement: import('./settlement.model').SettlementPlan;
+  readonly settlement: SettlementPlan;
 }
 
 export interface RecentGroupSummary {

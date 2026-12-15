@@ -1,11 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   computed,
   effect,
   inject,
   input,
   signal,
+  untracked,
+  viewChildren,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PwaBadgeComponent, PwaKpiCardComponent } from 'pwa-ui-core/components';
@@ -16,17 +19,20 @@ import {
   SeoService,
   WhatsAppSummaryService,
 } from '../../core';
-import { AppHeaderComponent, CentsCurrencyPipe, DebtFlowRowComponent } from '../../shared';
+import {
+  AppHeaderComponent,
+  CentsCurrencyPipe,
+  DebtFlowRowComponent,
+  ExplanationTimelineComponent,
+} from '../../shared';
 import { AddExpenseModalComponent } from './components/add-expense-modal/add-expense-modal.component';
 import { ExpenseListComponent } from './components/expense-list/expense-list.component';
-import { ExplanationTimelineComponent } from './components/explanation-timeline/explanation-timeline.component';
 import { ParticipantBalancesComponent } from './components/participant-balances/participant-balances.component';
 
 type WorkspaceTab = 'settle' | 'expenses' | 'participants';
 
 @Component({
   selector: 'app-group-workspace',
-  standalone: true,
   imports: [
     RouterLink,
     PwaBadgeComponent,
@@ -51,6 +57,9 @@ export class GroupWorkspaceComponent {
   private readonly toastService = inject(PwaToastService);
   private readonly whatsAppSummary = inject(WhatsAppSummaryService);
 
+  private readonly tabOrder: readonly WorkspaceTab[] = ['settle', 'expenses', 'participants'];
+  private readonly tabButtons = viewChildren<ElementRef<HTMLButtonElement>>('tabBtn');
+
   readonly group = this.repository.activeGroup;
   readonly loading = this.repository.loading;
   readonly loadError = this.repository.error;
@@ -60,6 +69,7 @@ export class GroupWorkspaceComponent {
   readonly isAddExpenseOpen = signal(false);
   readonly savingExpense = signal(false);
   readonly newParticipantName = signal('');
+  readonly participantFormError = signal<string | null>(null);
   readonly savingParticipant = signal(false);
 
   readonly referencedParticipantIds = computed(() => {
@@ -80,19 +90,55 @@ export class GroupWorkspaceComponent {
   });
 
   constructor() {
-    effect(() => {
+    effect((onCleanup) => {
       const currentSlug = this.slug();
-      this.seoService.setPrivateGroupMeta();
-      void this.repository.loadGroup(currentSlug).then((loaded) => {
-        if (loaded) {
-          this.seoService.setPrivateGroupMeta(loaded.name);
-        }
+      let cancelled = false;
+      onCleanup(() => {
+        cancelled = true;
+      });
+      untracked(() => {
+        this.seoService.setPrivateGroupMeta();
+        void this.repository.loadGroup(currentSlug).then((loaded) => {
+          if (!cancelled && loaded) {
+            this.seoService.setPrivateGroupMeta(loaded.name);
+          }
+        });
       });
     });
   }
 
   selectTab(tab: WorkspaceTab): void {
     this.activeTab.set(tab);
+    const index = this.tabOrder.indexOf(tab);
+    const btn = this.tabButtons()[index]?.nativeElement;
+    btn?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  onTabKeydown(event: KeyboardEvent, currentTab: WorkspaceTab): void {
+    const currentIndex = this.tabOrder.indexOf(currentTab);
+    if (currentIndex < 0) {
+      return;
+    }
+
+    let nextIndex: number | null = null;
+    if (event.key === 'ArrowRight') {
+      nextIndex = (currentIndex + 1) % this.tabOrder.length;
+    } else if (event.key === 'ArrowLeft') {
+      nextIndex = (currentIndex - 1 + this.tabOrder.length) % this.tabOrder.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = this.tabOrder.length - 1;
+    }
+
+    if (nextIndex === null) {
+      return;
+    }
+
+    event.preventDefault();
+    const nextTab = this.tabOrder[nextIndex];
+    this.selectTab(nextTab);
+    this.tabButtons()[nextIndex]?.nativeElement.focus();
   }
 
   openAddExpense(): void {
@@ -140,23 +186,31 @@ export class GroupWorkspaceComponent {
   onNewParticipantInput(event: Event): void {
     const target = event.target as HTMLInputElement;
     this.newParticipantName.set(target.value);
+    this.participantFormError.set(null);
   }
 
   async onAddParticipant(event: Event): Promise<void> {
     event.preventDefault();
     const current = this.group();
+    if (!current) {
+      return;
+    }
+
     const name = this.newParticipantName().trim();
-    if (!current || !name) {
+    if (!name) {
+      this.participantFormError.set('Enter a participant name before adding.');
       return;
     }
 
     this.savingParticipant.set(true);
+    this.participantFormError.set(null);
     try {
       await this.repository.addParticipant(current.publicSlug, name);
       this.newParticipantName.set('');
       this.toastService.success('Participant added', `${name} joined ${current.name}.`);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Could not add participant.';
+      this.participantFormError.set(message);
       this.toastService.error('Could not add participant', message);
     } finally {
       this.savingParticipant.set(false);

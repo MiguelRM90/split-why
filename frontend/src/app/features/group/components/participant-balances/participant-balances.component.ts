@@ -4,7 +4,6 @@ import { CentsCurrencyPipe } from '../../../../shared';
 
 @Component({
   selector: 'app-participant-balances',
-  standalone: true,
   imports: [CentsCurrencyPipe],
   templateUrl: './participant-balances.component.html',
   styleUrl: './participant-balances.component.css',

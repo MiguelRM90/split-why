@@ -1,0 +1,113 @@
+<pwa-modal
+  [isOpen]="isOpen()"
+  title="Create a SplitWhy Group"
+  subtitle="No account needed. You'll get a private shareable link."
+  maxWidth="480px"
+  (close)="closeModal.emit()"
+>
+  <form id="create-group-form" class="sw-create-form" (submit)="onSubmit($event)" novalidate>
+    <div class="pwa-grid-2">
+      <div class="pwa-input-group">
+        <label class="pwa-label" for="group-name-input">Group Name</label>
+        <input
+          id="group-name-input"
+          name="groupName"
+          type="text"
+          class="pwa-input"
+          required
+          maxlength="100"
+          enterkeyhint="next"
+          placeholder="Alps Ski Weekend"
+          [attr.aria-invalid]="displayedError() !== null && !groupName().trim() ? 'true' : null"
+          [value]="groupName()"
+          (input)="onGroupNameInput($event)"
+        />
+      </div>
+
+      <div class="pwa-input-group">
+        <label class="pwa-label" for="group-currency-select">Currency</label>
+        <select
+          id="group-currency-select"
+          name="currency"
+          class="pwa-select"
+          [value]="currency()"
+          (change)="onCurrencyChange($event)"
+        >
+          @for (item of currencies; track item) {
+            <option [value]="item">
+              {{ item === 'EUR' ? 'EUR (€)' : item === 'USD' ? 'USD ($)' : 'GBP (£)' }}
+            </option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="pwa-input-group">
+      <label class="pwa-label" for="participant-draft-input">
+        Participants ({{ participantNames().length }})
+      </label>
+      <span id="participant-draft-hint" class="pwa-hint">
+        Type a name and press Enter or click Add
+      </span>
+      <div class="sw-chip-input-row">
+        <input
+          id="participant-draft-input"
+          name="participantDraft"
+          type="text"
+          class="pwa-input"
+          maxlength="60"
+          enterkeyhint="done"
+          placeholder="Add person (e.g. Carlos)"
+          aria-describedby="participant-draft-hint"
+          [value]="participantDraft()"
+          (input)="onParticipantDraftInput($event)"
+          (keydown)="onDraftKeydown($event)"
+        />
+        <button type="button" class="pwa-btn pwa-btn--secondary" (click)="addParticipantChip()">
+          Add
+        </button>
+      </div>
+    </div>
+
+    <ul class="sw-chips-wrap" aria-label="Selected participants">
+      @for (name of participantNames(); track name) {
+        <li class="sw-member-chip">
+          <span>{{ name }}</span>
+          <button
+            type="button"
+            class="sw-chip-remove"
+            [attr.aria-label]="'Remove ' + name"
+            (click)="removeParticipantChip(name)"
+          >
+            ×
+          </button>
+        </li>
+      }
+    </ul>
+
+    @if (displayedError(); as err) {
+      <div class="pwa-banner pwa-banner--warning" role="alert">
+        {{ err }}
+      </div>
+    }
+  </form>
+
+  <div modal-footer class="sw-modal-footer">
+    <button
+      type="button"
+      class="pwa-btn pwa-btn--secondary"
+      (click)="closeModal.emit()"
+      [disabled]="submitting()"
+    >
+      Cancel
+    </button>
+    <button
+      type="submit"
+      form="create-group-form"
+      class="pwa-btn pwa-btn--primary"
+      [disabled]="submitting()"
+    >
+      {{ submitting() ? 'Creating...' : 'Create Group' }}
+    </button>
+  </div>
+</pwa-modal>

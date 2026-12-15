@@ -6,7 +6,6 @@ import { CentsCurrencyPipe } from '../../../../shared';
 
 @Component({
   selector: 'app-expense-list',
-  standalone: true,
   imports: [DatePipe, PwaBadgeComponent, PwaModalComponent, CentsCurrencyPipe],
   templateUrl: './expense-list.component.html',
   styleUrl: './expense-list.component.css',

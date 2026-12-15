@@ -2,19 +2,10 @@
 
 <main class="pwa-container sw-workspace">
   @if (loading() && !group()) {
-    <section class="pwa-card sw-state-card">
+    <section class="pwa-card sw-state-card" role="status" aria-live="polite">
       <p class="sw-state-title">Loading group workspace...</p>
     </section>
-  } @else if (!group()) {
-    <section class="pwa-card sw-state-card">
-      <h1 class="sw-state-title">Group not found</h1>
-      <p class="sw-state-subtitle">
-        {{ loadError() ?? 'This group link does not exist on the server or on this device yet.' }}
-      </p>
-      <a routerLink="/" class="pwa-btn pwa-btn--primary">Back to SplitWhy Home</a>
-    </section>
-  } @else {
-    @let current = group()!;
+  } @else if (group(); as current) {
     @let settlement = current.settlement;
 
     <header class="sw-group-banner pwa-card">
@@ -81,32 +72,41 @@
     <div class="sw-tabs-shell">
       <div class="sw-tablist" role="tablist" aria-label="Group workspace sections">
         <button
+          #tabBtn
           type="button"
           id="tab-settle"
           role="tab"
           class="sw-tab-btn"
           [attr.aria-selected]="activeTab() === 'settle'"
+          [tabindex]="activeTab() === 'settle' ? 0 : -1"
           (click)="selectTab('settle')"
+          (keydown)="onTabKeydown($event, 'settle')"
         >
           Settle &amp; Why ({{ settlement.steps.length }})
         </button>
         <button
+          #tabBtn
           type="button"
           id="tab-expenses"
           role="tab"
           class="sw-tab-btn"
           [attr.aria-selected]="activeTab() === 'expenses'"
+          [tabindex]="activeTab() === 'expenses' ? 0 : -1"
           (click)="selectTab('expenses')"
+          (keydown)="onTabKeydown($event, 'expenses')"
         >
           Expenses ({{ current.expenses.length }})
         </button>
         <button
+          #tabBtn
           type="button"
           id="tab-participants"
           role="tab"
           class="sw-tab-btn"
           [attr.aria-selected]="activeTab() === 'participants'"
+          [tabindex]="activeTab() === 'participants' ? 0 : -1"
           (click)="selectTab('participants')"
+          (keydown)="onTabKeydown($event, 'participants')"
         >
           Participants ({{ current.participants.length }})
         </button>
@@ -140,7 +140,10 @@
               </div>
             } @else {
               <div class="sw-transfers-grid">
-                @for (edge of settlement.finalTransfers; track $index) {
+                @for (
+                  edge of settlement.finalTransfers;
+                  track edge.fromParticipantId + '->' + edge.toParticipantId
+                ) {
                   <app-debt-flow-row
                     [edge]="edge"
                     [currency]="current.currency"
@@ -178,6 +181,7 @@
 
       @if (activeTab() === 'expenses') {
         <div role="tabpanel" aria-labelledby="tab-expenses" tabindex="0" class="sw-tabpanel">
+          <h2 class="sw-visually-hidden">Recorded Expenses</h2>
           <app-expense-list
             [expenses]="current.expenses"
             [currency]="current.currency"
@@ -195,29 +199,43 @@
               expenses are removed.
             </p>
 
-            <form class="sw-add-member-form" (submit)="onAddParticipant($event)">
+            <form class="sw-add-member-form" (submit)="onAddParticipant($event)" novalidate>
+              <label class="sw-visually-hidden" for="new-participant-input">
+                New participant name
+              </label>
               <input
+                id="new-participant-input"
+                name="participantName"
                 type="text"
                 class="pwa-input"
                 placeholder="New participant name"
                 maxlength="60"
+                autocomplete="off"
+                enterkeyhint="done"
                 required
+                [attr.aria-invalid]="participantFormError() !== null ? 'true' : null"
                 [value]="newParticipantName()"
                 (input)="onNewParticipantInput($event)"
               />
               <button
                 type="submit"
                 class="pwa-btn pwa-btn--primary"
-                [disabled]="savingParticipant() || !newParticipantName().trim()"
+                [disabled]="savingParticipant()"
               >
                 {{ savingParticipant() ? 'Adding...' : 'Add Member' }}
               </button>
             </form>
 
-            <div class="sw-members-list">
+            @if (participantFormError(); as memberErr) {
+              <div class="pwa-banner pwa-banner--warning sw-member-error" role="alert">
+                {{ memberErr }}
+              </div>
+            }
+
+            <ul class="sw-members-list">
               @for (participant of current.participants; track participant.id) {
                 @let isUsed = referencedParticipantIds().has(participant.id);
-                <div class="sw-member-row">
+                <li class="sw-member-row">
                   <div class="sw-member-info">
                     <span class="sw-member-avatar" aria-hidden="true">
                       {{ participant.name.charAt(0).toUpperCase() }}
@@ -229,6 +247,11 @@
                     type="button"
                     class="pwa-btn pwa-btn--ghost pwa-btn--sm"
                     [disabled]="isUsed || current.participants.length <= 2"
+                    [attr.aria-label]="
+                      isUsed
+                        ? participant.name + ' is referenced in expenses'
+                        : 'Remove ' + participant.name
+                    "
                     [title]="
                       isUsed
                         ? 'Referenced in expenses'
@@ -240,9 +263,9 @@
                   >
                     {{ isUsed ? 'In expenses' : 'Remove' }}
                   </button>
-                </div>
+                </li>
               }
-            </div>
+            </ul>
           </section>
         </div>
       }
@@ -256,5 +279,13 @@
       (closeModal)="closeAddExpense()"
       (submitExpense)="onCreateExpense($event)"
     />
+  } @else {
+    <section class="pwa-card sw-state-card">
+      <h1 class="sw-state-title">Group not found</h1>
+      <p class="sw-state-subtitle">
+        {{ loadError() ?? 'This group link does not exist on the server or on this device yet.' }}
+      </p>
+      <a routerLink="/" class="pwa-btn pwa-btn--primary">Back to SplitWhy Home</a>
+    </section>
   }
 </main>

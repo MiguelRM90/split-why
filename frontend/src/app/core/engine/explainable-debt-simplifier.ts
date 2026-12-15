@@ -29,7 +29,7 @@ export function calculateSettlement(
     };
   }
 
-  const orderedParticipants = [...participants].sort((a, b) => {
+  const orderedParticipants = participants.toSorted((a, b) => {
     const cmp = a.name.localeCompare(b.name, undefined, { sensitivity: 'accent' });
     return cmp !== 0 ? cmp : a.id.localeCompare(b.id);
   });
@@ -349,7 +349,7 @@ function extractEdges(matrix: number[][], participants: readonly Participant[]):
 }
 
 function sortEdges(edges: DebtEdge[]): DebtEdge[] {
-  return [...edges].sort((a, b) => {
+  return edges.toSorted((a, b) => {
     if (b.amountInCents !== a.amountInCents) {
       return b.amountInCents - a.amountInCents;
     }

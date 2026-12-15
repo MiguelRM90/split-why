@@ -11,10 +11,12 @@
       <span id="expense-desc-hint" class="pwa-hint">e.g., Airbnb, Dinner, Train tickets</span>
       <input
         id="expense-description"
+        name="description"
         type="text"
         class="pwa-input"
         required
         maxlength="140"
+        enterkeyhint="next"
         placeholder="Dinner at Time Out Market"
         aria-describedby="expense-desc-hint"
         [value]="description()"
@@ -28,11 +30,13 @@
         <span id="expense-amount-hint" class="pwa-hint">Up to 2 decimals (e.g. 10.50)</span>
         <input
           id="expense-amount"
+          name="amount"
           type="text"
           inputmode="decimal"
           class="pwa-input sw-tabular-nums"
           required
           pattern="^\d+([.,]\d{1,2})?$"
+          enterkeyhint="done"
           placeholder="0.00"
           aria-describedby="expense-amount-hint"
           [value]="amountText()"
@@ -42,10 +46,12 @@
 
       <div class="pwa-input-group">
         <label class="pwa-label" for="expense-payer">Paid by</label>
-        <span class="pwa-hint">Who paid at checkout</span>
+        <span id="expense-payer-hint" class="pwa-hint">Who paid at checkout</span>
         <select
           id="expense-payer"
+          name="paidByParticipantId"
           class="pwa-select"
+          aria-describedby="expense-payer-hint"
           [value]="paidByParticipantId()"
           (change)="onPayerChange($event)"
         >
@@ -62,6 +68,7 @@
         class="pwa-btn pwa-btn--sm"
         [class.pwa-btn--primary]="splitMode() === 'Equal'"
         [class.pwa-btn--secondary]="splitMode() !== 'Equal'"
+        [attr.aria-pressed]="splitMode() === 'Equal'"
         (click)="setSplitMode('Equal')"
       >
         Equal Split
@@ -71,6 +78,7 @@
         class="pwa-btn pwa-btn--sm"
         [class.pwa-btn--primary]="splitMode() === 'Exact'"
         [class.pwa-btn--secondary]="splitMode() !== 'Exact'"
+        [attr.aria-pressed]="splitMode() === 'Exact'"
         (click)="setSplitMode('Exact')"
       >
         Exact Amounts
@@ -118,31 +126,38 @@
       <div class="sw-split-section">
         <div class="sw-exact-header">
           <span class="pwa-label">Exact owed per participant</span>
-          @if (exactDifferenceCents() !== null) {
-            <pwa-badge
-              [variant]="exactDifferenceCents() === 0 ? 'success' : 'warning'"
-              [label]="
-                exactDifferenceCents() === 0
-                  ? 'Balanced'
-                  : 'Remaining: ' + (exactDifferenceCents() | centsCurrency : currency())
-              "
-            />
-          }
+          <div aria-live="polite" aria-atomic="true">
+            @if (exactDifferenceCents() !== null) {
+              <pwa-badge
+                [variant]="exactDifferenceCents() === 0 ? 'success' : 'warning'"
+                [label]="
+                  exactDifferenceCents() === 0
+                    ? 'Balanced'
+                    : 'Remaining: ' + (exactDifferenceCents() | centsCurrency : currency())
+                "
+              />
+            }
+          </div>
         </div>
 
         <div class="sw-exact-list">
           @for (participant of participants(); track participant.id) {
-            <label class="sw-exact-row">
-              <span class="sw-exact-name">{{ participant.name }}</span>
+            @let inputId = 'exact-amount-' + participant.id;
+            <div class="sw-exact-row">
+              <label class="sw-exact-name" [for]="inputId">{{ participant.name }}</label>
               <input
+                [id]="inputId"
+                [name]="'exact-' + participant.id"
                 type="text"
                 inputmode="decimal"
+                pattern="^\d+([.,]\d{1,2})?$"
+                enterkeyhint="done"
                 class="pwa-input sw-exact-input sw-tabular-nums"
                 placeholder="0.00"
                 [value]="exactInputs().get(participant.id) ?? ''"
                 (input)="onExactInput(participant.id, $event)"
               />
-            </label>
+            </div>
           }
         </div>
       </div>

@@ -4,7 +4,6 @@ import { CentsCurrencyPipe } from '../../pipes/cents-currency.pipe';
 
 @Component({
   selector: 'app-debt-flow-row',
-  standalone: true,
   imports: [CentsCurrencyPipe],
   templateUrl: './debt-flow-row.component.html',
   styleUrl: './debt-flow-row.component.css',

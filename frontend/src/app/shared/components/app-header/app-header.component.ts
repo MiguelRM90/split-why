@@ -6,14 +6,15 @@ import { SyncMode } from '../../../core';
 
 @Component({
   selector: 'app-header',
-  standalone: true,
   imports: [RouterLink, PwaHeaderComponent, PwaBadgeComponent],
   templateUrl: './app-header.component.html',
   styleUrl: './app-header.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppHeaderComponent {
-  readonly themeService = inject(ThemeService);
+  private readonly themeService = inject(ThemeService);
+
+  readonly isDark = this.themeService.isDark;
   readonly syncMode = input<SyncMode>('api');
   readonly showSyncBadge = input<boolean>(false);
 

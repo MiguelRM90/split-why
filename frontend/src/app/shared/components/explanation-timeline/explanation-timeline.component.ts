@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { PwaBadgeComponent, PwaBadgeVariant } from 'pwa-ui-core/components';
-import { SettlementPlan, SimplificationStepKind } from '../../../../core';
-import { CentsCurrencyPipe, DebtFlowRowComponent } from '../../../../shared';
+import { SettlementPlan, SimplificationStepKind } from '../../../core';
+import { CentsCurrencyPipe } from '../../pipes/cents-currency.pipe';
+import { DebtFlowRowComponent } from '../debt-flow-row/debt-flow-row.component';
 
 @Component({
   selector: 'app-explanation-timeline',
-  standalone: true,
   imports: [PwaBadgeComponent, DebtFlowRowComponent, CentsCurrencyPipe],
   templateUrl: './explanation-timeline.component.html',
   styleUrl: './explanation-timeline.component.css',

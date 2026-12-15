@@ -6,29 +6,33 @@ import {
   signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { PwaBadgeComponent, PwaModalComponent } from 'pwa-ui-core/components';
+import { PwaBadgeComponent } from 'pwa-ui-core/components';
 import { PwaToastService } from 'pwa-ui-core/services';
 import {
+  CreateGroupPayload,
   GroupRepositoryService,
   PLAYGROUND_SCENARIOS,
   PlaygroundScenario,
   SeoService,
-  SupportedCurrency,
 } from '../../core';
-import { AppHeaderComponent, CentsCurrencyPipe, DebtFlowRowComponent } from '../../shared';
-import { ExplanationTimelineComponent } from '../group/components/explanation-timeline/explanation-timeline.component';
+import {
+  AppHeaderComponent,
+  CentsCurrencyPipe,
+  DebtFlowRowComponent,
+  ExplanationTimelineComponent,
+} from '../../shared';
+import { CreateGroupModalComponent } from './components/create-group-modal/create-group-modal.component';
 
 @Component({
   selector: 'app-home',
-  standalone: true,
   imports: [
     RouterLink,
     PwaBadgeComponent,
-    PwaModalComponent,
     AppHeaderComponent,
     DebtFlowRowComponent,
     CentsCurrencyPipe,
     ExplanationTimelineComponent,
+    CreateGroupModalComponent,
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
@@ -51,12 +55,7 @@ export class HomeComponent {
   readonly isCreateModalOpen = signal(false);
   readonly creatingGroup = signal(false);
   readonly creatingSample = signal(false);
-
-  readonly groupName = signal('');
-  readonly currency = signal<SupportedCurrency>('EUR');
-  readonly participantDraft = signal('');
-  readonly participantNames = signal<readonly string[]>(['Ana', 'Luis', 'Marta']);
-  readonly formError = signal<string | null>(null);
+  readonly createGroupError = signal<string | null>(null);
 
   constructor() {
     this.seoService.setPublicLandingMeta();
@@ -67,11 +66,7 @@ export class HomeComponent {
   }
 
   openCreateModal(): void {
-    this.groupName.set('');
-    this.currency.set('EUR');
-    this.participantDraft.set('');
-    this.participantNames.set(['Ana', 'Luis', 'Marta']);
-    this.formError.set(null);
+    this.createGroupError.set(null);
     this.isCreateModalOpen.set(true);
   }
 
@@ -79,84 +74,17 @@ export class HomeComponent {
     this.isCreateModalOpen.set(false);
   }
 
-  onGroupNameInput(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    this.groupName.set(target.value);
-    this.formError.set(null);
-  }
-
-  onCurrencyChange(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    this.currency.set(target.value as SupportedCurrency);
-  }
-
-  onParticipantDraftInput(event: Event): void {
-    const target = event.target as HTMLInputElement;
-    this.participantDraft.set(target.value);
-    this.formError.set(null);
-  }
-
-  addParticipantChip(): void {
-    const candidate = this.participantDraft().trim();
-    if (!candidate) {
-      return;
-    }
-
-    const exists = this.participantNames().some(
-      (n) => n.toLowerCase() === candidate.toLowerCase()
-    );
-    if (exists) {
-      this.formError.set(`'${candidate}' is already in the list.`);
-      return;
-    }
-
-    this.participantNames.update((list) => [...list, candidate]);
-    this.participantDraft.set('');
-    this.formError.set(null);
-  }
-
-  onDraftKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      this.addParticipantChip();
-    }
-  }
-
-  removeParticipantChip(name: string): void {
-    this.participantNames.update((list) => list.filter((n) => n !== name));
-  }
-
-  async onCreateGroupSubmit(event: Event): Promise<void> {
-    event.preventDefault();
-
-    const cleanName = this.groupName().trim();
-    if (!cleanName) {
-      this.formError.set('Please give your group a name.');
-      return;
-    }
-
-    if (this.participantDraft().trim()) {
-      this.addParticipantChip();
-    }
-
-    if (this.participantNames().length < 2) {
-      this.formError.set('Add at least two participants to split expenses.');
-      return;
-    }
-
+  async onCreateGroupSubmit(payload: CreateGroupPayload): Promise<void> {
     this.creatingGroup.set(true);
+    this.createGroupError.set(null);
     try {
-      const created = await this.repository.createGroup({
-        name: cleanName,
-        currency: this.currency(),
-        participantNames: this.participantNames(),
-      });
+      const created = await this.repository.createGroup(payload);
       this.isCreateModalOpen.set(false);
       this.toastService.success('Group created', `${created.name} is ready.`);
       await this.router.navigate(['/g', created.publicSlug]);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Could not create group.';
-      this.formError.set(message);
+      this.createGroupError.set(message);
     } finally {
       this.creatingGroup.set(false);
     }

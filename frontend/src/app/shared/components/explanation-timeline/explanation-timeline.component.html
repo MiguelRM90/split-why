@@ -1,0 +1,109 @@
+<section class="sw-timeline" aria-label="Debt simplification explanation">
+  <div class="pwa-card sw-stage-card">
+    <div class="sw-stage-header">
+      <div class="sw-stage-title-row">
+        <span class="sw-step-pill sw-step-pill--muted" aria-hidden="true">0</span>
+        <div>
+          <h3 class="sw-stage-title">Raw IOUs from recorded expenses</h3>
+          <p class="sw-stage-subtitle">
+            Before simplification: {{ settlement().initialDirectDebts.length }} direct debt{{
+              settlement().initialDirectDebts.length === 1 ? '' : 's'
+            }}
+          </p>
+        </div>
+      </div>
+
+      @if (settlement().initialDirectDebts.length > 0) {
+        <button
+          type="button"
+          class="pwa-btn pwa-btn--ghost pwa-btn--sm"
+          (click)="toggleInitialDebts()"
+          [attr.aria-expanded]="showInitialDebts()"
+          aria-controls="raw-ious-panel"
+        >
+          {{ showInitialDebts() ? 'Hide' : 'Show' }}
+        </button>
+      }
+    </div>
+
+    <div id="raw-ious-panel">
+      @if (showInitialDebts()) {
+        @if (settlement().initialDirectDebts.length === 0) {
+          <p class="sw-empty-hint">
+            Add expenses to see the direct debt graph and simplification trace.
+          </p>
+        } @else {
+          <div class="sw-edge-grid">
+            @for (
+              edge of settlement().initialDirectDebts;
+              track edge.fromParticipantId + '->' + edge.toParticipantId
+            ) {
+              <app-debt-flow-row [edge]="edge" [currency]="currency()" />
+            }
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  @if (settlement().steps.length > 0) {
+    <ol class="sw-steps-list">
+      @for (step of settlement().steps; track step.stepNumber) {
+        <li>
+          <article class="pwa-card sw-step-card pwa-animate-fade-in">
+            <div class="sw-step-top">
+              <div class="sw-stage-title-row">
+                <span class="sw-step-pill" aria-hidden="true">{{ step.stepNumber }}</span>
+                <div>
+                  <h3 class="sw-stage-title">{{ step.title }}</h3>
+                  <span class="sw-step-amount sw-tabular-nums">
+                    {{ step.amountInCents | centsCurrency : currency() }} simplified
+                  </span>
+                </div>
+              </div>
+
+              <pwa-badge
+                [variant]="getStepBadgeVariant(step.kind)"
+                [label]="getStepKindLabel(step.kind)"
+              />
+            </div>
+
+            <p class="sw-step-explanation">{{ step.explanation }}</p>
+
+            <div class="sw-diff-columns">
+              <div class="sw-diff-block">
+                <span class="sw-diff-label">Cancelled / replaced</span>
+                <div class="sw-edge-stack">
+                  @for (
+                    edge of step.removedDebts;
+                    track edge.fromParticipantId + '->' + edge.toParticipantId
+                  ) {
+                    <app-debt-flow-row [edge]="edge" [currency]="currency()" variant="removed" />
+                  }
+                </div>
+              </div>
+
+              <div class="sw-diff-block">
+                <span class="sw-diff-label">Result</span>
+                @if (step.resultingDebts.length === 0) {
+                  <div class="sw-zero-result">
+                    Cancelled out to {{ 0 | centsCurrency : currency() }}
+                  </div>
+                } @else {
+                  <div class="sw-edge-stack">
+                    @for (
+                      edge of step.resultingDebts;
+                      track edge.fromParticipantId + '->' + edge.toParticipantId
+                    ) {
+                      <app-debt-flow-row [edge]="edge" [currency]="currency()" variant="result" />
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          </article>
+        </li>
+      }
+    </ol>
+  }
+</section>

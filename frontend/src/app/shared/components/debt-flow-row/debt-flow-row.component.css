@@ -11,7 +11,7 @@
 
 .sw-flow-row--removed {
   background-color: var(--pwa-danger-soft);
-  border-color: rgba(244, 63, 94, 0.28);
+  border-color: color-mix(in srgb, var(--pwa-danger) 30%, transparent);
   opacity: 0.86;
 }
 
@@ -22,7 +22,7 @@
 
 .sw-flow-row--result {
   background-color: var(--pwa-brand-soft);
-  border-color: rgba(16, 185, 129, 0.35);
+  border-color: color-mix(in srgb, var(--pwa-brand-500) 35%, transparent);
 }
 
 .sw-flow-row--result .sw-flow-amount {

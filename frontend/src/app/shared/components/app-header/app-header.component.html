@@ -33,9 +33,9 @@
       type="button"
       class="pwa-btn pwa-btn--secondary pwa-btn--sm"
       (click)="onToggleTheme()"
-      [attr.aria-label]="themeService.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
+      [attr.aria-label]="isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
     >
-      {{ themeService.isDark() ? 'Light' : 'Dark' }}
+      {{ isDark() ? 'Light' : 'Dark' }}
     </button>
   </div>
 </pwa-header>

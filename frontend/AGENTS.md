@@ -20,7 +20,7 @@ This guide applies to all files under `frontend/`. Follow these rules alongside 
 - **Naming Conventions:** Use kebab-case filenames with explicit Angular suffixes (`*.component.ts`, `*.service.ts`, `*.model.ts`, `*.pipe.ts`, `*.spec.ts`) and matching PascalCase class names (`AppComponent`, `HomeComponent`, `GroupWorkspaceComponent`).
 - **Directory Layout & Barrels (`index.ts`):**
   - `src/app/core/`: Singleton services, domain models, TypeScript mirror engine, and `core/index.ts`.
-  - `src/app/shared/`: Reusable stateless components (`AppHeaderComponent`, `DebtFlowRowComponent`), `CentsCurrencyPipe`, and `shared/index.ts`.
+  - `src/app/shared/`: Reusable stateless components (`AppHeaderComponent`, `DebtFlowRowComponent`, `ExplanationTimelineComponent`), `CentsCurrencyPipe`, and `shared/index.ts`.
   - `src/app/features/home/`: Landing playground, recent groups, and create-group modal (`index.ts` barrel).
   - `src/app/features/group/`: Workspace `/g/:slug` and its subcomponents (`index.ts` barrel).
 

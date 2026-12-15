@@ -6,69 +6,76 @@
     </p>
   </div>
 } @else {
-  <div class="sw-expense-list">
+  <ul class="sw-expense-list">
     @for (expense of expenses(); track expense.id) {
-      <article class="pwa-card sw-expense-card">
-        <div class="sw-expense-header">
-          <div class="sw-expense-info">
-            <div class="sw-expense-title-row">
-              <h3 class="sw-expense-title">{{ expense.description }}</h3>
-              <pwa-badge
-                [variant]="expense.splitMode === 'Equal' ? 'info' : 'warning'"
-                [label]="expense.splitMode === 'Equal' ? 'Equal split' : 'Exact split'"
-              />
-            </div>
-            <p class="sw-expense-meta">
-              Paid by <strong>{{ expense.paidByParticipantName }}</strong> ·
-              {{ expense.date | date : 'mediumDate' }} ·
-              {{ expense.splits.length }} participant{{ expense.splits.length === 1 ? '' : 's' }}
-            </p>
-          </div>
-
-          <div class="sw-expense-amount sw-tabular-nums">
-            {{ expense.amountInCents | centsCurrency : currency() }}
-          </div>
-        </div>
-
-        <div class="sw-expense-actions">
-          <button
-            type="button"
-            class="pwa-btn pwa-btn--ghost pwa-btn--sm"
-            (click)="toggleExpand(expense.id)"
-            [attr.aria-expanded]="isExpanded(expense.id)"
-          >
-            {{ isExpanded(expense.id) ? 'Hide split details' : 'Show split details' }}
-          </button>
-
-          <button
-            type="button"
-            class="pwa-btn pwa-btn--ghost pwa-btn--sm sw-delete-btn"
-            (click)="requestDelete(expense)"
-          >
-            Delete
-          </button>
-        </div>
-
-        @if (isExpanded(expense.id)) {
-          <div class="sw-split-breakdown pwa-animate-fade-in">
-            @for (split of expense.splits; track split.participantId) {
-              <div class="sw-split-row">
-                <div class="sw-split-name">
-                  <span>{{ split.participantName }}</span>
-                  @if (split.hasRemainderCent) {
-                    <pwa-badge variant="neutral" label="+1¢ rounding" />
-                  }
-                </div>
-                <span class="sw-tabular-nums sw-split-amount">
-                  {{ split.owedAmountInCents | centsCurrency : currency() }}
-                </span>
+      <li>
+        <article class="pwa-card sw-expense-card">
+          <div class="sw-expense-header">
+            <div class="sw-expense-info">
+              <div class="sw-expense-title-row">
+                <h3 class="sw-expense-title">{{ expense.description }}</h3>
+                <pwa-badge
+                  [variant]="expense.splitMode === 'Equal' ? 'info' : 'warning'"
+                  [label]="expense.splitMode === 'Equal' ? 'Equal split' : 'Exact split'"
+                />
               </div>
-            }
+              <p class="sw-expense-meta">
+                Paid by <strong>{{ expense.paidByParticipantName }}</strong> ·
+                {{ expense.date | date : 'mediumDate' }} ·
+                {{ expense.splits.length }} participant{{ expense.splits.length === 1 ? '' : 's' }}
+              </p>
+            </div>
+
+            <div class="sw-expense-amount sw-tabular-nums">
+              {{ expense.amountInCents | centsCurrency : currency() }}
+            </div>
           </div>
-        }
-      </article>
+
+          <div class="sw-expense-actions">
+            <button
+              type="button"
+              class="pwa-btn pwa-btn--ghost pwa-btn--sm"
+              (click)="toggleExpand(expense.id)"
+              [attr.aria-expanded]="isExpanded(expense.id)"
+              [attr.aria-controls]="'expense-splits-' + expense.id"
+            >
+              {{ isExpanded(expense.id) ? 'Hide split details' : 'Show split details' }}
+            </button>
+
+            <button
+              type="button"
+              class="pwa-btn pwa-btn--ghost pwa-btn--sm sw-delete-btn"
+              [attr.aria-label]="'Delete ' + expense.description"
+              (click)="requestDelete(expense)"
+            >
+              Delete
+            </button>
+          </div>
+
+          @if (isExpanded(expense.id)) {
+            <div
+              [id]="'expense-splits-' + expense.id"
+              class="sw-split-breakdown pwa-animate-fade-in"
+            >
+              @for (split of expense.splits; track split.participantId) {
+                <div class="sw-split-row">
+                  <div class="sw-split-name">
+                    <span>{{ split.participantName }}</span>
+                    @if (split.hasRemainderCent) {
+                      <pwa-badge variant="neutral" label="+1¢ rounding" />
+                    }
+                  </div>
+                  <span class="sw-tabular-nums sw-split-amount">
+                    {{ split.owedAmountInCents | centsCurrency : currency() }}
+                  </span>
+                </div>
+              }
+            </div>
+          }
+        </article>
+      </li>
     }
-  </div>
+  </ul>
 }
 
 <pwa-modal

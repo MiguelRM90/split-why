@@ -117,7 +117,10 @@
       </div>
 
       <div class="sw-demo-finals">
-        @for (edge of demo.settlement.finalTransfers; track $index) {
+        @for (
+          edge of demo.settlement.finalTransfers;
+          track edge.fromParticipantId + '->' + edge.toParticipantId
+        ) {
           <app-debt-flow-row [edge]="edge" [currency]="demo.currency" variant="result" />
         }
       </div>
@@ -127,105 +130,10 @@
   </section>
 </main>
 
-<pwa-modal
+<app-create-group-modal
   [isOpen]="isCreateModalOpen()"
-  title="Create a SplitWhy Group"
-  subtitle="No account needed. You'll get a private shareable link."
-  maxWidth="480px"
-  (close)="closeCreateModal()"
->
-  <form id="create-group-form" class="sw-create-form" (submit)="onCreateGroupSubmit($event)" novalidate>
-    <div class="pwa-grid-2">
-      <div class="pwa-input-group">
-        <label class="pwa-label" for="group-name-input">Group Name</label>
-        <input
-          id="group-name-input"
-          type="text"
-          class="pwa-input"
-          required
-          maxlength="100"
-          placeholder="Alps Ski Weekend"
-          [value]="groupName()"
-          (input)="onGroupNameInput($event)"
-        />
-      </div>
-
-      <div class="pwa-input-group">
-        <label class="pwa-label" for="group-currency-select">Currency</label>
-        <select
-          id="group-currency-select"
-          class="pwa-select"
-          [value]="currency()"
-          (change)="onCurrencyChange($event)"
-        >
-          <option value="EUR">EUR (€)</option>
-          <option value="USD">USD ($)</option>
-          <option value="GBP">GBP (£)</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="pwa-input-group">
-      <label class="pwa-label" for="participant-draft-input">
-        Participants ({{ participantNames().length }})
-      </label>
-      <span class="pwa-hint">Type a name and press Enter or click Add</span>
-      <div class="sw-chip-input-row">
-        <input
-          id="participant-draft-input"
-          type="text"
-          class="pwa-input"
-          maxlength="60"
-          placeholder="Add person (e.g. Carlos)"
-          [value]="participantDraft()"
-          (input)="onParticipantDraftInput($event)"
-          (keydown)="onDraftKeydown($event)"
-        />
-        <button type="button" class="pwa-btn pwa-btn--secondary" (click)="addParticipantChip()">
-          Add
-        </button>
-      </div>
-    </div>
-
-    <div class="sw-chips-wrap">
-      @for (name of participantNames(); track name) {
-        <span class="sw-member-chip">
-          <span>{{ name }}</span>
-          <button
-            type="button"
-            class="sw-chip-remove"
-            [attr.aria-label]="'Remove ' + name"
-            (click)="removeParticipantChip(name)"
-          >
-            ×
-          </button>
-        </span>
-      }
-    </div>
-
-    @if (formError(); as err) {
-      <div class="pwa-banner pwa-banner--warning" role="alert">
-        {{ err }}
-      </div>
-    }
-  </form>
-
-  <div modal-footer class="sw-modal-footer">
-    <button
-      type="button"
-      class="pwa-btn pwa-btn--secondary"
-      (click)="closeCreateModal()"
-      [disabled]="creatingGroup()"
-    >
-      Cancel
-    </button>
-    <button
-      type="submit"
-      form="create-group-form"
-      class="pwa-btn pwa-btn--primary"
-      [disabled]="creatingGroup()"
-    >
-      {{ creatingGroup() ? 'Creating...' : 'Create Group' }}
-    </button>
-  </div>
-</pwa-modal>
+  [submitting]="creatingGroup()"
+  [externalError]="createGroupError()"
+  (closeModal)="closeCreateModal()"
+  (submitGroup)="onCreateGroupSubmit($event)"
+/>

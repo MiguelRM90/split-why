@@ -3,8 +3,6 @@ import { formatCents } from '../../core';
 
 @Pipe({
   name: 'centsCurrency',
-  standalone: true,
-  pure: true,
 })
 export class CentsCurrencyPipe implements PipeTransform {
   transform(amountInCents: number | null | undefined, currencyCode = 'EUR'): string {

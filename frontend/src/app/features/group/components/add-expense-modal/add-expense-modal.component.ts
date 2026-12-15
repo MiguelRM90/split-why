@@ -6,6 +6,7 @@ import {
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { PwaBadgeComponent, PwaModalComponent } from 'pwa-ui-core/components';
 import {
@@ -20,7 +21,6 @@ import { CentsCurrencyPipe } from '../../../../shared';
 
 @Component({
   selector: 'app-add-expense-modal',
-  standalone: true,
   imports: [PwaModalComponent, PwaBadgeComponent, CentsCurrencyPipe],
   templateUrl: './add-expense-modal.component.html',
   styleUrl: './add-expense-modal.component.css',
@@ -90,7 +90,7 @@ export class AddExpenseModalComponent {
   constructor() {
     effect(() => {
       if (this.isOpen()) {
-        this.resetForm();
+        untracked(() => this.resetForm());
       }
     });
   }

@@ -28,36 +28,46 @@ export type SyncMode = 'api' | 'local';
 export class GroupRepositoryService {
   private readonly http = inject(HttpClient);
 
-  readonly activeGroup = signal<GroupDetail | null>(null);
-  readonly recentGroups = signal<readonly RecentGroupSummary[]>(this.readRecentGroups());
-  readonly loading = signal(false);
-  readonly error = signal<string | null>(null);
-  readonly syncMode = signal<SyncMode>('api');
+  private readonly activeGroupState = signal<GroupDetail | null>(null);
+  private readonly recentGroupsState = signal<readonly RecentGroupSummary[]>(
+    this.readRecentGroups()
+  );
+  private readonly loadingState = signal(false);
+  private readonly errorState = signal<string | null>(null);
+  private readonly syncModeState = signal<SyncMode>('api');
+
+  private loadRequestId = 0;
+
+  readonly activeGroup = this.activeGroupState.asReadonly();
+  readonly recentGroups = this.recentGroupsState.asReadonly();
+  readonly loading = this.loadingState.asReadonly();
+  readonly error = this.errorState.asReadonly();
+  readonly syncMode = this.syncModeState.asReadonly();
 
   async createGroup(payload: CreateGroupPayload): Promise<GroupDetail> {
-    this.loading.set(true);
-    this.error.set(null);
+    this.loadingState.set(true);
+    this.errorState.set(null);
 
     try {
       const group = await firstValueFrom(
         this.http.post<GroupDetail>(`${API_BASE}/groups`, payload)
       );
-      this.syncMode.set('api');
+      this.syncModeState.set('api');
       this.setAndPersistGroup(group);
       return group;
     } catch (err) {
       if (this.shouldFallbackLocally(err)) {
         const localGroup = this.createGroupLocally(payload);
-        this.syncMode.set('local');
+        this.syncModeState.set('local');
         this.setAndPersistGroup(localGroup);
         return localGroup;
       }
 
       const message = this.extractApiError(err, 'Could not create group.');
-      this.error.set(message);
+      this.errorState.set(message);
       throw new Error(message);
     } finally {
-      this.loading.set(false);
+      this.loadingState.set(false);
     }
   }
 
@@ -78,58 +88,71 @@ export class GroupRepositoryService {
   }
 
   async loadGroup(slug: string): Promise<GroupDetail | null> {
-    this.loading.set(true);
-    this.error.set(null);
+    const requestId = ++this.loadRequestId;
+    this.loadingState.set(true);
+    this.errorState.set(null);
 
     try {
       const group = await firstValueFrom(
         this.http.get<GroupDetail>(`${API_BASE}/groups/${encodeURIComponent(slug)}`)
       );
-      this.syncMode.set('api');
+      if (requestId !== this.loadRequestId) {
+        return null;
+      }
+      this.syncModeState.set('api');
       this.setAndPersistGroup(group);
       return group;
     } catch (err) {
+      if (requestId !== this.loadRequestId) {
+        return null;
+      }
+
       const localGroup = this.readLocalGroup(slug);
       if (localGroup) {
-        this.syncMode.set('local');
-        this.activeGroup.set(localGroup);
+        this.syncModeState.set('local');
+        this.activeGroupState.set(localGroup);
         this.recordRecentGroup(localGroup);
         return localGroup;
       }
 
       if (err instanceof HttpErrorResponse && err.status === 404) {
-        this.activeGroup.set(null);
-        this.error.set('Group not found. Check the link or create a new group.');
+        this.activeGroupState.set(null);
+        this.errorState.set('Group not found. Check the link or create a new group.');
         return null;
       }
 
-      this.activeGroup.set(null);
-      this.error.set(this.extractApiError(err, 'Could not load this group.'));
+      this.activeGroupState.set(null);
+      this.errorState.set(this.extractApiError(err, 'Could not load this group.'));
       return null;
     } finally {
-      this.loading.set(false);
+      if (requestId === this.loadRequestId) {
+        this.loadingState.set(false);
+      }
     }
   }
 
   async addParticipant(slug: string, name: string): Promise<GroupDetail> {
-    this.error.set(null);
+    this.errorState.set(null);
 
-    if (this.syncMode() === 'api') {
+    if (this.syncModeState() === 'api') {
       try {
         const group = await firstValueFrom(
-          this.http.post<GroupDetail>(`${API_BASE}/groups/${encodeURIComponent(slug)}/participants`, {
-            name,
-          })
+          this.http.post<GroupDetail>(
+            `${API_BASE}/groups/${encodeURIComponent(slug)}/participants`,
+            {
+              name,
+            }
+          )
         );
         this.setAndPersistGroup(group);
         return group;
       } catch (err) {
         if (!this.shouldFallbackLocally(err)) {
           const message = this.extractApiError(err, 'Could not add participant.');
-          this.error.set(message);
+          this.errorState.set(message);
           throw new Error(message);
         }
-        this.syncMode.set('local');
+        this.syncModeState.set('local');
       }
     }
 
@@ -139,9 +162,9 @@ export class GroupRepositoryService {
   }
 
   async removeParticipant(slug: string, participantId: string): Promise<GroupDetail> {
-    this.error.set(null);
+    this.errorState.set(null);
 
-    if (this.syncMode() === 'api') {
+    if (this.syncModeState() === 'api') {
       try {
         const group = await firstValueFrom(
           this.http.delete<GroupDetail>(
@@ -153,10 +176,10 @@ export class GroupRepositoryService {
       } catch (err) {
         if (!this.shouldFallbackLocally(err)) {
           const message = this.extractApiError(err, 'Could not remove participant.');
-          this.error.set(message);
+          this.errorState.set(message);
           throw new Error(message);
         }
-        this.syncMode.set('local');
+        this.syncModeState.set('local');
       }
     }
 
@@ -166,9 +189,9 @@ export class GroupRepositoryService {
   }
 
   async addExpense(slug: string, payload: CreateExpensePayload): Promise<GroupDetail> {
-    this.error.set(null);
+    this.errorState.set(null);
 
-    if (this.syncMode() === 'api') {
+    if (this.syncModeState() === 'api') {
       try {
         const group = await firstValueFrom(
           this.http.post<GroupDetail>(
@@ -181,10 +204,10 @@ export class GroupRepositoryService {
       } catch (err) {
         if (!this.shouldFallbackLocally(err)) {
           const message = this.extractApiError(err, 'Could not save expense.');
-          this.error.set(message);
+          this.errorState.set(message);
           throw new Error(message);
         }
-        this.syncMode.set('local');
+        this.syncModeState.set('local');
       }
     }
 
@@ -194,9 +217,9 @@ export class GroupRepositoryService {
   }
 
   async deleteExpense(slug: string, expenseId: string): Promise<GroupDetail> {
-    this.error.set(null);
+    this.errorState.set(null);
 
-    if (this.syncMode() === 'api') {
+    if (this.syncModeState() === 'api') {
       try {
         const group = await firstValueFrom(
           this.http.delete<GroupDetail>(
@@ -208,10 +231,10 @@ export class GroupRepositoryService {
       } catch (err) {
         if (!this.shouldFallbackLocally(err)) {
           const message = this.extractApiError(err, 'Could not delete expense.');
-          this.error.set(message);
+          this.errorState.set(message);
           throw new Error(message);
         }
-        this.syncMode.set('local');
+        this.syncModeState.set('local');
       }
     }
 
@@ -221,8 +244,8 @@ export class GroupRepositoryService {
   }
 
   removeRecentGroup(slug: string): void {
-    const filtered = this.recentGroups().filter((g) => g.publicSlug !== slug);
-    this.recentGroups.set(filtered);
+    const filtered = this.recentGroupsState().filter((g) => g.publicSlug !== slug);
+    this.recentGroupsState.set(filtered);
     this.writeStorage(RECENT_STORAGE_KEY, filtered);
   }
 
@@ -368,7 +391,7 @@ export class GroupRepositoryService {
   }
 
   private setAndPersistGroup(group: GroupDetail): void {
-    this.activeGroup.set(group);
+    this.activeGroupState.set(group);
     const allGroups = this.readAllLocalGroups();
     allGroups[group.publicSlug] = group;
     this.writeStorage(GROUPS_STORAGE_KEY, allGroups);
@@ -385,11 +408,11 @@ export class GroupRepositoryService {
       updatedAt: new Date().toISOString(),
     };
 
-    const next = [summary, ...this.recentGroups().filter((g) => g.publicSlug !== group.publicSlug)].slice(
-      0,
-      8
-    );
-    this.recentGroups.set(next);
+    const next = [
+      summary,
+      ...this.recentGroupsState().filter((g) => g.publicSlug !== group.publicSlug),
+    ].slice(0, 8);
+    this.recentGroupsState.set(next);
     this.writeStorage(RECENT_STORAGE_KEY, next);
   }
 
@@ -408,7 +431,11 @@ export class GroupRepositoryService {
       if (!raw) {
         return {};
       }
-      return JSON.parse(raw) as Record<string, GroupDetail>;
+      const parsed: unknown = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return {};
+      }
+      return parsed as Record<string, GroupDetail>;
     } catch {
       return {};
     }
@@ -424,7 +451,11 @@ export class GroupRepositoryService {
       if (!raw) {
         return [];
       }
-      return JSON.parse(raw) as RecentGroupSummary[];
+      const parsed: unknown = JSON.parse(raw);
+      if (!Array.isArray(parsed)) {
+        return [];
+      }
+      return parsed as RecentGroupSummary[];
     } catch {
       return [];
     }

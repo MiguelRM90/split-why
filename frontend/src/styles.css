@@ -1,11 +1,20 @@
 @import "pwa-ui-core/styles";
 
 :root {
+  color-scheme: light dark;
   /* SplitWhy Emerald transparency brand palette */
   --pwa-brand-500: #10b981;
   --pwa-brand-600: #059669;
   --pwa-brand-soft: light-dark(rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.22));
   --pwa-brand-text: light-dark(#047857, #34d399);
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
 }
 
 html,
@@ -55,4 +64,28 @@ body {
 
 .pwa-input:user-valid {
   border-color: var(--pwa-success);
+}
+
+/* High-contrast keyboard focus indicators (including Forced Colors Mode) */
+:where(a[href], button, [tabindex='0']):focus-visible {
+  outline: 2px solid var(--pwa-brand-500);
+  outline-offset: 2px;
+}
+
+.pwa-input:focus-visible,
+.pwa-select:focus-visible,
+.pwa-textarea:focus-visible {
+  outline: 2px solid var(--pwa-brand-500);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
