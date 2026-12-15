@@ -12,7 +12,7 @@ Whenever you modify split calculations, remainder cent rounding, explainable deb
 | **Equal & Exact Splits** | `backend/SplitWhy.Core/Services/ExpenseSplitCalculator.cs` | `frontend/src/app/core/engine/expense-split-calculator.ts` |
 | **Explainable Debt Simplifier** | `backend/SplitWhy.Core/Services/ExplainableDebtSimplifier.cs` | `frontend/src/app/core/engine/explainable-debt-simplifier.ts` |
 | **Money Formatting & Parsing** | `backend/SplitWhy.Core/Services/MoneyFormatter.cs` | `frontend/src/app/core/engine/money-format.util.ts` |
-| **API DTOs & Domain Models** | `backend/SplitWhy.Api/Contracts/GroupContracts.cs` & `backend/SplitWhy.Core/Models/SettlementModels.cs` | `frontend/src/app/core/models/group.model.ts` & `frontend/src/app/core/models/settlement.model.ts` |
+| **API DTOs & Domain Models** | `backend/SplitWhy.Api/Contracts/*.cs` & `backend/SplitWhy.Core/Models/*.cs` | `frontend/src/app/core/models/group.model.ts` & `frontend/src/app/core/models/settlement.model.ts` |
 | **Unit Tests** | `backend/SplitWhy.Tests/*Tests.cs` | `frontend/src/app/core/engine/*.spec.ts` |
 
 ## Required Invariants

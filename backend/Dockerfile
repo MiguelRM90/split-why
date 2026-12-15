@@ -1,7 +1,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-COPY SplitWhy.sln ./
+COPY Directory.Build.props SplitWhy.sln ./
 COPY SplitWhy.Core/SplitWhy.Core.csproj SplitWhy.Core/
 COPY SplitWhy.Api/SplitWhy.Api.csproj SplitWhy.Api/
 COPY SplitWhy.Tests/SplitWhy.Tests.csproj SplitWhy.Tests/

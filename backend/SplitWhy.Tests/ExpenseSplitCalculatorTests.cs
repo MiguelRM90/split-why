@@ -122,6 +122,36 @@ public sealed class ExpenseSplitCalculatorTests
                 }));
     }
 
+    [Fact]
+    public void CalculateEqualSplits_AboveMaxAllowedAmount_ThrowsArgumentOutOfRangeException()
+    {
+        var ana = CreateParticipant("Ana");
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            _calculator.CalculateEqualSplits(
+                Guid.NewGuid(),
+                SplitWhy.Core.DomainConstraints.MaxExpenseAmountInCents + 1,
+                ana.Id,
+                [ana]));
+    }
+
+    [Fact]
+    public void CreateValidatedExactSplits_OverflowingSum_ThrowsArgumentOutOfRangeException()
+    {
+        var ana = CreateParticipant("Ana");
+        var luis = CreateParticipant("Luis");
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            _calculator.CreateValidatedExactSplits(
+                Guid.NewGuid(),
+                1000,
+                new Dictionary<Guid, long>
+                {
+                    [ana.Id] = long.MaxValue,
+                    [luis.Id] = 1
+                }));
+    }
+
     private static Participant CreateParticipant(string name)
         => new() { Id = Guid.NewGuid(), GroupId = Guid.NewGuid(), Name = name };
 }

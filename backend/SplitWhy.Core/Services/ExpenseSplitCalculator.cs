@@ -2,7 +2,7 @@ using SplitWhy.Core.Entities;
 
 namespace SplitWhy.Core.Services;
 
-public sealed class ExpenseSplitCalculator
+public sealed class ExpenseSplitCalculator : IExpenseSplitCalculator
 {
     public IReadOnlyList<ExpenseSplit> CalculateEqualSplits(
         Guid expenseId,
@@ -10,16 +10,11 @@ public sealed class ExpenseSplitCalculator
         Guid paidByParticipantId,
         IReadOnlyList<Participant> involvedParticipants)
     {
-        if (amountInCents <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(amountInCents), "Expense amount must be strictly positive.");
-        }
-
+        ValidateAmountInCents(amountInCents);
         ArgumentNullException.ThrowIfNull(involvedParticipants);
 
         var distinctParticipants = involvedParticipants
-            .GroupBy(p => p.Id)
-            .Select(g => g.First())
+            .DistinctBy(p => p.Id)
             .ToList();
 
         if (distinctParticipants.Count == 0)
@@ -61,11 +56,7 @@ public sealed class ExpenseSplitCalculator
         long amountInCents,
         IReadOnlyDictionary<Guid, long> exactAmountsByParticipantId)
     {
-        if (amountInCents <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(amountInCents), "Expense amount must be strictly positive.");
-        }
-
+        ValidateAmountInCents(amountInCents);
         ArgumentNullException.ThrowIfNull(exactAmountsByParticipantId);
 
         if (exactAmountsByParticipantId.Count == 0)
@@ -89,7 +80,17 @@ public sealed class ExpenseSplitCalculator
                 hasPositiveEntry = true;
             }
 
-            sum += owedCents;
+            try
+            {
+                sum = checked(sum + owedCents);
+            }
+            catch (OverflowException)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(exactAmountsByParticipantId),
+                    "Exact split sum exceeds maximum allowed amount.");
+            }
+
             splits.Add(new ExpenseSplit
             {
                 Id = Guid.NewGuid(),
@@ -113,5 +114,15 @@ public sealed class ExpenseSplitCalculator
         }
 
         return splits;
+    }
+
+    private static void ValidateAmountInCents(long amountInCents)
+    {
+        if (amountInCents <= 0 || amountInCents > DomainConstraints.MaxExpenseAmountInCents)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(amountInCents),
+                $"Expense amount must be between 1 and {DomainConstraints.MaxExpenseAmountInCents} cents.");
+        }
     }
 }

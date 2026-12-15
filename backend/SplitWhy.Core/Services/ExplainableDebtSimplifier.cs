@@ -19,6 +19,7 @@ public sealed class ExplainableDebtSimplifier : IDebtSimplifier
         }
 
         var orderedParticipants = participants
+            .DistinctBy(p => p.Id)
             .OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
             .ThenBy(p => p.Id)
             .ToList();

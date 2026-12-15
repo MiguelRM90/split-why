@@ -192,6 +192,23 @@ public sealed class ExplainableDebtSimplifierTests
         }
     }
 
+    [Fact]
+    public void CalculateSettlement_DuplicateParticipantEntries_DeduplicatesSafely()
+    {
+        var ana = CreateParticipant("Ana");
+        var luis = CreateParticipant("Luis");
+        var expenses = new List<Expense>
+        {
+            CreateDirectDebtExpense(payer: luis, debtor: ana, amountInCents: 1000, "Dinner")
+        };
+
+        var plan = _simplifier.CalculateSettlement([ana, ana, luis], expenses, "EUR");
+
+        Assert.Equal(2, plan.Balances.Count);
+        var transfer = Assert.Single(plan.FinalTransfers);
+        Assert.Equal(1000, transfer.AmountInCents);
+    }
+
     private static Participant CreateParticipant(string name)
         => new() { Id = Guid.NewGuid(), GroupId = Guid.NewGuid(), Name = name };
 

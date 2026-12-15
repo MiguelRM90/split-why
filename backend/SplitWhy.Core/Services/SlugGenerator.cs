@@ -1,15 +1,19 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace SplitWhy.Api.Data;
+namespace SplitWhy.Core.Services;
 
-public static class SlugGenerator
+public sealed class SlugGenerator : ISlugGenerator
 {
     private const string Alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
+    private const int MaxPrefixLength = 24;
+    private const int SuffixLength = 8;
 
     public static string Generate(string groupName)
     {
-        var prefixBuilder = new StringBuilder();
+        ArgumentNullException.ThrowIfNull(groupName);
+
+        var prefixBuilder = new StringBuilder(MaxPrefixLength);
         var lastWasDash = false;
 
         foreach (var ch in groupName.Trim().ToLowerInvariant())
@@ -25,7 +29,7 @@ public static class SlugGenerator
                 lastWasDash = true;
             }
 
-            if (prefixBuilder.Length >= 24)
+            if (prefixBuilder.Length >= MaxPrefixLength)
             {
                 break;
             }
@@ -37,15 +41,9 @@ public static class SlugGenerator
             prefix = "group";
         }
 
-        Span<byte> randomBytes = stackalloc byte[8];
-        RandomNumberGenerator.Fill(randomBytes);
-
-        Span<char> suffix = stackalloc char[8];
-        for (var i = 0; i < suffix.Length; i++)
-        {
-            suffix[i] = Alphabet[randomBytes[i] % Alphabet.Length];
-        }
-
-        return $"{prefix}-{new string(suffix)}";
+        var suffix = RandomNumberGenerator.GetString(Alphabet, SuffixLength);
+        return $"{prefix}-{suffix}";
     }
+
+    string ISlugGenerator.Generate(string groupName) => Generate(groupName);
 }
