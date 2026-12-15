@@ -15,7 +15,7 @@ Unlike black-box splitters that only output final payment instructions, SplitWhy
   2. **Transitive Intermediary Elimination (`A → B → C`):** Removes middlemen so `A` pays `C` directly.
   3. **Net-Balance Consolidation:** Consolidates remaining bipartite/complex graphs down to minimal transfers.
 - **Exact Integer-Cent Monetary Precision:** Every amount is stored and calculated in integer cents (`long` in C#, safe integers + string-based decimal parsing in TypeScript). Remainder cents from indivisible splits (e.g. `€10.00 / 3`) are assigned deterministically and flagged with `+1¢ rounding`.
-- **Offline-First Angular 22 PWA:** Built with Standalone Components, Signals, `ChangeDetectionStrategy.OnPush`, `@angular/service-worker`, and `pwa-ui-core` (Zero Tailwind CSS). Works online against `SplitWhy.Api` or seamlessly offline in local PWA mode.
+- **Installable Angular 22 PWA:** Built with Standalone Components, Signals, `ChangeDetectionStrategy.OnPush`, `@angular/service-worker`, and `pwa-ui-core` (Zero Tailwind CSS). Uses `SplitWhy.Api` as the single authoritative backend and caches fetched groups in `localStorage` for read-only offline viewing.
 - **Zero-Friction Sharing & Privacy:** Private group links (`/g/:slug`) enforce `noindex, nofollow` via both edge HTTP headers (`X-Robots-Tag`) and dynamic meta tags, plus one-click **Copy WhatsApp Summary**.
 
 ---

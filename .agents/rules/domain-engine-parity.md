@@ -1,22 +1,23 @@
 ---
 trigger: model_decision
-description: Cross-stack C# and TypeScript synchronization checklist whenever modifying expense splits, remainder cent rounding, explainable debt simplification steps, or API DTOs
+description: Cross-stack C# and TypeScript API DTO and money formatting parity checklist whenever modifying contracts, split modes, or currency parsing/formatting
 ---
 
-# Cross-Stack Domain & DTO Parity Rule
+# Cross-Stack API Contract & Formatting Parity Rule
 
-Whenever you modify split calculations, remainder cent rounding, explainable debt simplification logic, or API request/response contracts, update **both** stacks in lockstep and keep their behavior identical:
+`backend/SplitWhy.Core` is the **single authoritative domain calculation engine** for expense splits, deterministic remainder-cent assignment, and explainable debt simplification. **Never** duplicate split calculation or debt simplification logic in TypeScript.
 
-| Domain Responsibility | Backend (C# / `.NET 10`) | Frontend (TypeScript / Angular 22) |
+Whenever you modify API request/response contracts, enums, or money formatting, update **both** stacks in lockstep and keep their shapes/behavior identical:
+
+| Responsibility | Backend (C# / `.NET 10`) | Frontend (TypeScript / Angular 22) |
 | :--- | :--- | :--- |
-| **Equal & Exact Splits** | `backend/SplitWhy.Core/Services/ExpenseSplitCalculator.cs` | `frontend/src/app/core/engine/expense-split-calculator.ts` |
-| **Explainable Debt Simplifier** | `backend/SplitWhy.Core/Services/ExplainableDebtSimplifier.cs` | `frontend/src/app/core/engine/explainable-debt-simplifier.ts` |
-| **Money Formatting & Parsing** | `backend/SplitWhy.Core/Services/MoneyFormatter.cs` | `frontend/src/app/core/engine/money-format.util.ts` |
+| **Splits & Debt Simplifier (Authoritative)** | `backend/SplitWhy.Core/Services/ExpenseSplitCalculator.cs` & `ExplainableDebtSimplifier.cs` | *(Backend-only — do not mirror in TS; `frontend/src/app/core/data/sample-scenarios.ts` stores static precomputed landing snapshots)* |
+| **Money Formatting & Parsing** | `backend/SplitWhy.Core/Services/MoneyFormatter.cs` | `frontend/src/app/core/utils/money-format.util.ts` |
 | **API DTOs & Domain Models** | `backend/SplitWhy.Api/Contracts/*.cs` & `backend/SplitWhy.Core/Models/*.cs` | `frontend/src/app/core/models/group.model.ts` & `frontend/src/app/core/models/settlement.model.ts` |
-| **Unit Tests** | `backend/SplitWhy.Tests/*Tests.cs` | `frontend/src/app/core/engine/*.spec.ts` |
+| **Unit Tests** | `backend/SplitWhy.Tests/*Tests.cs` | `frontend/src/app/core/utils/money-format.util.spec.ts` & `frontend/src/app/core/services/group-repository.service.spec.ts` |
 
 ## Required Invariants
-1. **Deterministic Remainder Cent Assignment:** Payer first (if included), then remaining participants sorted case-insensitively by name, tie-broken by ID.
-2. **Traceable Graph Reduction Order:** Phase 1 direct debt matrix -> Step A `MutualOffset` (repeat until none) -> Step B `TransitiveElimination` (re-check Step A after each step) -> Step C `GreedyConsolidation` only when greedy matching strictly reduces transfer count.
-3. **Conservation:** Every participant's final transfer delta (`received - sent`) must equal `NetBalanceInCents` / `netBalanceInCents`, and total group net balance must equal `0`.
+1. **Backend-Only Authoritative Calculation:** All split calculations (`Equal` and `Exact`) and `SettlementPlan` reductions are computed exclusively by `SplitWhy.Core` via `SplitWhy.Api`.
+2. **Exact Integer Cents & String Parsing:** Store and transport monetary values as integer cents (`long` in C#, safe integer `number` in TS); parse decimal UI inputs via `parseDecimalToCents()`.
+3. **Read-Only Offline Cache:** `GroupRepositoryService` caches fetched `GroupDetail` snapshots in `localStorage` for offline read-only viewing and rejects mutations when the API is unreachable.
 4. **Dual Verification:** Run both `dotnet test backend/SplitWhy.sln` and `pnpm --dir frontend test --watch=false`.

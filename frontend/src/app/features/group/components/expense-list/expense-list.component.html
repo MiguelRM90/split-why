@@ -45,6 +45,7 @@
             <button
               type="button"
               class="pwa-btn pwa-btn--ghost pwa-btn--sm sw-delete-btn"
+              [disabled]="readOnly()"
               [attr.aria-label]="'Delete ' + expense.description"
               (click)="requestDelete(expense)"
             >

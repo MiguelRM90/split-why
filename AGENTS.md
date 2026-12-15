@@ -25,7 +25,7 @@ split-why/
 │   ├── proxy.conf.json         # Dev proxy (/api -> http://localhost:5080)
 │   ├── public/                 # manifest.webmanifest, icons, _headers, _redirects, og-preview
 │   └── src/app/
-│       ├── core/               # TS domain models, TS mirror engine, repository & SEO services
+│       ├── core/               # API DTO models, currency utils, static demo snapshots, repository & SEO services
 │       ├── shared/             # Header wrapper, currency pipe, debt flow row
 │       └── features/           # Home playground (/) and group workspace (/g/:slug)
 ├── AGENTS.md                   # This root guide
@@ -50,7 +50,7 @@ split-why/
 - Never use `float` or `double` for money anywhere in the codebase.
 - Store and compute every amount in **integer cents**:
   - Backend (C#): `long` (`AmountInCents`, `OwedAmountInCents`, `NetBalanceInCents`).
-  - Frontend (TypeScript): safe integer `number` (`Number.isSafeInteger`), parsed from user strings via `parseDecimalToCents()` in `frontend/src/app/core/engine/money-format.util.ts`.
+  - Frontend (TypeScript): safe integer `number` (`Number.isSafeInteger`), parsed from user strings via `parseDecimalToCents()` in `frontend/src/app/core/utils/money-format.util.ts`.
 
 ### 3.2. Deterministic Remainder Cent Distribution
 When splitting `amountInCents` equally across `count` distinct participants:
@@ -58,8 +58,8 @@ When splitting `amountInCents` equally across `count` distinct participants:
 - Order involved participants with **payer first** (if included in the split), followed by remaining participants sorted case-insensitively by `Name`, tie-broken by `Id`.
 - The first `remainder` participants receive `baseShare + 1` and `HasRemainderCent = true` / `hasRemainderCent = true`; all others receive `baseShare`.
 
-### 3.3. Two-Phase Explainable Debt Simplification Engine
-Both `backend/SplitWhy.Core/Services/ExplainableDebtSimplifier.cs` and `frontend/src/app/core/engine/explainable-debt-simplifier.ts` implement the exact same traceable reduction pipeline:
+### 3.3. Two-Phase Explainable Debt Simplification Engine (Backend-Only)
+`backend/SplitWhy.Core/Services/ExplainableDebtSimplifier.cs` (together with `ExpenseSplitCalculator.cs`) is the **single authoritative domain calculation engine** for the entire application:
 1. **Phase 1 — Direct Debt Matrix:** Accumulate pairwise debts (`debtor -> creditor`) directly from recorded expense splits where `debtor != creditor`.
 2. **Phase 2 — Traceable Graph Reduction:**
    - **Step A (`MutualOffset`):** Cancel the largest bidirectional overlap `min(matrix[i, j], matrix[j, i])` repeatedly until no mutual pairs remain.
@@ -67,7 +67,7 @@ Both `backend/SplitWhy.Core/Services/ExplainableDebtSimplifier.cs` and `frontend
    - **Step C (`GreedyConsolidation`):** Match remaining net balances greedily (exact opposites first, then largest debtor-creditor pairs) and emit a `GreedyConsolidation` step **only if** greedy matching produces strictly fewer transfers than the remaining graph edges.
 
 ### 3.4. Cross-Stack Synchronization Rule
-The frontend contains an offline-first TypeScript mirror of the backend domain engine and contracts (`backend/SplitWhy.Api/Contracts/GroupContracts.cs` ↔ `frontend/src/app/core/models/*.model.ts`). Any change to calculation rules, step explanations, or API DTO shapes **must** update both stacks and both test suites.
+`backend/SplitWhy.Core` is the single source of truth for split calculations and debt simplification; **do not** duplicate calculation logic in TypeScript. The frontend only mirrors API DTO types (`backend/SplitWhy.Api/Contracts/GroupContracts.cs` ↔ `frontend/src/app/core/models/*.model.ts`) and money formatting/parsing (`MoneyFormatter.cs` ↔ `frontend/src/app/core/utils/money-format.util.ts`), while caching fetched `GroupDetail` responses in `localStorage` for offline read-only viewing. Any change to API DTO shapes or formatting **must** update both stacks and both test suites.
 
 ---
 

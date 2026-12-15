@@ -64,6 +64,7 @@ export class GroupWorkspaceComponent {
   readonly loading = this.repository.loading;
   readonly loadError = this.repository.error;
   readonly syncMode = this.repository.syncMode;
+  readonly isReadOnly = this.repository.isCachedReadOnly;
 
   readonly activeTab = signal<WorkspaceTab>('settle');
   readonly isAddExpenseOpen = signal(false);
@@ -141,7 +142,17 @@ export class GroupWorkspaceComponent {
     this.tabButtons()[nextIndex]?.nativeElement.focus();
   }
 
+  async retryConnection(): Promise<void> {
+    const loaded = await this.repository.loadGroup(this.slug());
+    if (loaded && !this.isReadOnly()) {
+      this.toastService.success('Reconnected', 'Live group sync restored.');
+    }
+  }
+
   openAddExpense(): void {
+    if (this.isReadOnly()) {
+      return;
+    }
     this.isAddExpenseOpen.set(true);
   }
 

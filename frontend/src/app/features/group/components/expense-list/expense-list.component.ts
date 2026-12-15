@@ -14,6 +14,7 @@ import { CentsCurrencyPipe } from '../../../../shared';
 export class ExpenseListComponent {
   readonly expenses = input.required<readonly Expense[]>();
   readonly currency = input<string>('EUR');
+  readonly readOnly = input<boolean>(false);
   readonly deleteExpense = output<string>();
 
   readonly expandedExpenseIds = signal<ReadonlySet<string>>(new Set());
@@ -36,6 +37,9 @@ export class ExpenseListComponent {
   }
 
   requestDelete(expense: Expense): void {
+    if (this.readOnly()) {
+      return;
+    }
     this.pendingDeleteExpense.set(expense);
   }
 

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { formatCents } from '../engine/money-format.util';
+import { formatCents } from '../utils/money-format.util';
 import { GroupDetail } from '../models/group.model';
 
 @Injectable({

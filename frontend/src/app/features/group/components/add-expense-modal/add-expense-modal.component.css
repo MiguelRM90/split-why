@@ -57,6 +57,10 @@
   font-weight: 700;
 }
 
+.sw-preview-note {
+  margin: 0;
+}
+
 .sw-exact-header {
   display: flex;
   justify-content: space-between;

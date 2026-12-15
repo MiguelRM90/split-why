@@ -103,21 +103,21 @@
           }
         </div>
 
-        @if (equalSplitPreview().length > 0) {
+        @if (equalSplitSummary(); as summary) {
           <div class="sw-preview-box">
-            <span class="sw-preview-title">Live deterministic breakdown</span>
-            @for (split of equalSplitPreview(); track split.participantId) {
-              <div class="sw-preview-row">
-                <span class="sw-preview-name">
-                  {{ split.participantName }}
-                  @if (split.hasRemainderCent) {
-                    <pwa-badge variant="neutral" label="+1¢ remainder" />
-                  }
-                </span>
-                <span class="sw-tabular-nums sw-preview-amount">
-                  {{ split.owedAmountInCents | centsCurrency : currency() }}
-                </span>
-              </div>
+            <div class="sw-preview-row">
+              <span class="sw-preview-name">
+                Split across {{ summary.participantCount }}
+                {{ summary.participantCount === 1 ? 'person' : 'people' }}
+              </span>
+              <span class="sw-tabular-nums sw-preview-amount">
+                {{ summary.hasRemainderCents ? '~' : '' }}{{ summary.approximateShareInCents | centsCurrency : currency() }} each
+              </span>
+            </div>
+            @if (summary.hasRemainderCents) {
+              <p class="pwa-hint sw-preview-note">
+                Remainder cents are assigned deterministically when saved.
+              </p>
             }
           </div>
         }

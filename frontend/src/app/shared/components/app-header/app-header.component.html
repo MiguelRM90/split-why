@@ -23,8 +23,8 @@
   <div header-actions class="sw-header-actions">
     @if (showSyncBadge()) {
       <pwa-badge
-        [variant]="syncMode() === 'api' ? 'success' : 'info'"
-        [label]="syncMode() === 'api' ? 'Synced' : 'Local PWA'"
+        [variant]="syncMode() === 'api' ? 'success' : 'warning'"
+        [label]="syncMode() === 'api' ? 'Synced' : 'Cached · Read-only'"
         [showDot]="true"
       />
     }

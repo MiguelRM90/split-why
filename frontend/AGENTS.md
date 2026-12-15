@@ -19,7 +19,7 @@ This guide applies to all files under `frontend/`. Follow these rules alongside 
 - **Separated Component Files:** Every component must split logic, template, and styles into separate `*.component.ts`, `*.component.html`, and `*.component.css` files (`templateUrl` / `styleUrl`). Never use inline `template` or `styles`.
 - **Naming Conventions:** Use kebab-case filenames with explicit Angular suffixes (`*.component.ts`, `*.service.ts`, `*.model.ts`, `*.pipe.ts`, `*.spec.ts`) and matching PascalCase class names (`AppComponent`, `HomeComponent`, `GroupWorkspaceComponent`).
 - **Directory Layout & Barrels (`index.ts`):**
-  - `src/app/core/`: Singleton services, domain models, TypeScript mirror engine, and `core/index.ts`.
+  - `src/app/core/`: Singleton services, API DTO models, static landing demo snapshots (`data/`), currency formatting/parsing utilities (`utils/`), and `core/index.ts`.
   - `src/app/shared/`: Reusable stateless components (`AppHeaderComponent`, `DebtFlowRowComponent`, `ExplanationTimelineComponent`), `CentsCurrencyPipe`, and `shared/index.ts`.
   - `src/app/features/home/`: Landing playground, recent groups, and create-group modal (`index.ts` barrel).
   - `src/app/features/group/`: Workspace `/g/:slug` and its subcomponents (`index.ts` barrel).
@@ -41,13 +41,13 @@ This guide applies to all files under `frontend/`. Follow these rules alongside 
 
 ---
 
-## 4. Routing, PWA, Privacy & Offline Fallback
+## 4. Routing, PWA, Privacy & Read-Only Offline Cache
 
 - **Base Href & Manifest:** Keep `<base href="/" />` in `src/index.html` and `"scope": "/"`, `"start_url": "/"` in `public/manifest.webmanifest` so `/g/:slug` deep links resolve bundles and icons from `/`.
 - **Group Privacy (`/g/:slug`):**
   - Keep `X-Robots-Tag: noindex, nofollow` on `/g/*` in `public/_headers` (Cloudflare Pages) and `vercel.json` (Vercel).
   - Call `SeoService.setPrivateGroupMeta()` on `/g/:slug` and `SeoService.setPublicLandingMeta()` on `/`. Never inject private group data into static Open Graph tags.
-- **Hybrid API / Local-First Storage:** `GroupRepositoryService` calls `/api/*` (proxied via `proxy.conf.json` to `http://localhost:5080` in dev) and falls back transparently to `localStorage` + the TypeScript engine (`calculateSettlement`, `calculateEqualSplits`, `createValidatedExactSplits`) when offline or when the backend is unreachable.
+- **API-Authoritative Storage & Read-Only Offline Cache:** `GroupRepositoryService` calls `/api/*` (proxied via `proxy.conf.json` to `http://localhost:5080` in dev). When offline or when the backend is unreachable, previously loaded groups remain viewable in read-only mode (`syncMode = 'cached'`) from `localStorage`, while all writes (create group, add/remove participant, add/delete expense) require an active API connection so `SplitWhy.Core` remains the single source of truth.
 
 ### Commands
 ```bash

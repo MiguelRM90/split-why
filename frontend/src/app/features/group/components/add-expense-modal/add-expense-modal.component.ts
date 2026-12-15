@@ -11,13 +11,17 @@ import {
 import { PwaBadgeComponent, PwaModalComponent } from 'pwa-ui-core/components';
 import {
   CreateExpensePayload,
-  ExpenseSplit,
   ExpenseSplitMode,
   Participant,
-  calculateEqualSplits,
   parseDecimalToCents,
 } from '../../../../core';
 import { CentsCurrencyPipe } from '../../../../shared';
+
+export interface EqualSplitPreviewSummary {
+  readonly participantCount: number;
+  readonly approximateShareInCents: number;
+  readonly hasRemainderCents: boolean;
+}
 
 @Component({
   selector: 'app-add-expense-modal',
@@ -45,20 +49,18 @@ export class AddExpenseModalComponent {
 
   readonly parsedAmountCents = computed(() => parseDecimalToCents(this.amountText()));
 
-  readonly equalSplitPreview = computed<readonly ExpenseSplit[]>(() => {
+  readonly equalSplitSummary = computed<EqualSplitPreviewSummary | null>(() => {
     const cents = this.parsedAmountCents();
-    const payerId = this.paidByParticipantId();
-    if (!cents || cents <= 0 || !payerId) {
-      return [];
+    const count = this.selectedParticipantIds().size;
+    if (!cents || cents <= 0 || count === 0) {
+      return null;
     }
 
-    const selected = this.selectedParticipantIds();
-    const involved = this.participants().filter((p) => selected.has(p.id));
-    if (involved.length === 0) {
-      return [];
-    }
-
-    return calculateEqualSplits(cents, payerId, involved);
+    return {
+      participantCount: count,
+      approximateShareInCents: Math.floor(cents / count),
+      hasRemainderCents: cents % count !== 0,
+    };
   });
 
   readonly exactTotalCents = computed(() => {

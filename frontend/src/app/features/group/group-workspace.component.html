@@ -37,11 +37,33 @@
         >
           Copy WhatsApp Summary
         </button>
-        <button type="button" class="pwa-btn pwa-btn--primary" (click)="openAddExpense()">
+        <button
+          type="button"
+          class="pwa-btn pwa-btn--primary"
+          [disabled]="isReadOnly()"
+          (click)="openAddExpense()"
+        >
           + Add Expense
         </button>
       </div>
     </header>
+
+    @if (isReadOnly()) {
+      <div class="pwa-banner pwa-banner--warning sw-readonly-banner" role="status" aria-live="polite">
+        <span>
+          <strong>Offline cached copy (read-only).</strong>
+          Balances and explanations remain viewable, but adding or removing items requires a server connection.
+        </span>
+        <button
+          type="button"
+          class="pwa-btn pwa-btn--secondary pwa-btn--sm"
+          [disabled]="loading()"
+          (click)="retryConnection()"
+        >
+          {{ loading() ? 'Reconnecting...' : 'Retry sync' }}
+        </button>
+      </div>
+    }
 
     <section class="pwa-grid-kpis" aria-label="Group settlement metrics">
       <pwa-kpi-card
@@ -185,6 +207,7 @@
           <app-expense-list
             [expenses]="current.expenses"
             [currency]="current.currency"
+            [readOnly]="isReadOnly()"
             (deleteExpense)="onDeleteExpense($event)"
           />
         </div>
@@ -214,13 +237,14 @@
                 enterkeyhint="done"
                 required
                 [attr.aria-invalid]="participantFormError() !== null ? 'true' : null"
+                [disabled]="isReadOnly()"
                 [value]="newParticipantName()"
                 (input)="onNewParticipantInput($event)"
               />
               <button
                 type="submit"
                 class="pwa-btn pwa-btn--primary"
-                [disabled]="savingParticipant()"
+                [disabled]="savingParticipant() || isReadOnly()"
               >
                 {{ savingParticipant() ? 'Adding...' : 'Add Member' }}
               </button>
@@ -246,7 +270,7 @@
                   <button
                     type="button"
                     class="pwa-btn pwa-btn--ghost pwa-btn--sm"
-                    [disabled]="isUsed || current.participants.length <= 2"
+                    [disabled]="isUsed || current.participants.length <= 2 || isReadOnly()"
                     [attr.aria-label]="
                       isUsed
                         ? participant.name + ' is referenced in expenses'
@@ -281,7 +305,9 @@
     />
   } @else {
     <section class="pwa-card sw-state-card">
-      <h1 class="sw-state-title">Group not found</h1>
+      <h1 class="sw-state-title">
+        {{ loadError()?.includes('Cannot reach') ? 'Server unreachable' : 'Group not found' }}
+      </h1>
       <p class="sw-state-subtitle">
         {{ loadError() ?? 'This group link does not exist on the server or on this device yet.' }}
       </p>
